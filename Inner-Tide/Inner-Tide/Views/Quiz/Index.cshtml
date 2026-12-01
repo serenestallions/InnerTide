@@ -1,0 +1,170 @@
+﻿@using Inner_Tide.Models
+@using Inner_Tide.ViewModels
+@using Inner_Tide.Services
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<User> UserManager
+@model QuizMenuViewModel
+
+@{
+    ViewData["Title"] = "Quiz Menu";
+    ViewData["PageStylesheets"] = new[] { "task-menu.css", "quiz-menu.css" };
+    ViewData["PageScripts"] = new[] { "quiz-menu.js" };
+    var cardColors = new[] { "quiz-card-orange", "quiz-card-green", "quiz-card-purple" };
+
+    var coinCount = 0;
+    var currentLevel = 1;
+    var currentXP = 0;
+    var experienceForNextLevel = 100;
+    var userName = "Chris Concept";
+    var profileAvatarType = "";
+    var profileAvatarSprite = Url.Content("~/img/placeholder.webp");
+    var profileAvatarName = "Default profile image";
+    var ProfileAvatarColour = "#e9ffff";
+    var profileAvatarDarkColor = "#4c9bb9";
+
+    if (User.Identity?.IsAuthenticated == true) {
+        var currentUser = await UserManager.GetUserAsync(User);
+
+        if (currentUser != null) {
+            coinCount = currentUser.CoinCount;
+            currentLevel = currentUser.AccountLevel;
+            currentXP = currentUser.CurrentXP;
+            experienceForNextLevel = currentUser.XPForNextLevel;
+            userName = currentUser.UserName ?? userName;
+            profileAvatarType = currentUser.ProfileAvatarType ?? "";
+            profileAvatarSprite = currentUser.ProfileAvatarSprite ?? profileAvatarSprite;
+            profileAvatarName = currentUser.ProfileAvatarName ?? profileAvatarName;
+            if (currentUser.ProfileAvatarColour is { } savedColor
+                && ProfileAvatarColours.IsValidHexColor(savedColor)) {
+                ProfileAvatarColour = savedColor;
+                profileAvatarDarkColor = ProfileAvatarColours.Darken(savedColor);
+            }
+        }
+    } else {
+        coinCount = 0;
+
+    }
+}
+@{
+    var experienceProgress = currentLevel >= 99
+        ? 100
+        : Math.Clamp((int)Math.Round(currentXP * 100d / Math.Max(1, experienceForNextLevel)), 0, 100);
+    var experienceRemaining = Math.Max(0, experienceForNextLevel - currentXP);
+}
+
+<body class="quiz-menu-page">
+    <main class="quiz-page">
+        <div class="aquarium-bubbles">
+            <span class="aquarium-bubble bubble-one"></span>
+            <span class="aquarium-bubble bubble-two"></span>
+            <span class="aquarium-bubble bubble-three"></span>
+            <span class="aquarium-bubble bubble-four"></span>
+            <span class="aquarium-bubble bubble-five"></span>
+            <span class="aquarium-bubble bubble-six"></span>
+            <span class="aquarium-bubble bubble-seven"></span>
+            <span class="aquarium-bubble bubble-eight"></span>
+        </div>
+        <nav class="main-nav">
+            <a class="nav-link nav-task" asp-area="" asp-controller="Home" asp-action="Index"><span class="nav-label">Task Menu</span><span class="nav-arrow"></span></a>
+            <a class="nav-link nav-aquarium" asp-area="" asp-controller="Aquarium" asp-action="Index"><span class="nav-label">Aquarium</span><span class="nav-arrow"></span></a>
+            <a class="nav-link nav-inner-tide" asp-area="" asp-controller="Users" asp-action="MyInnerTide" asp-route-from="quiz"><span class="nav-label">My Inner Tide</span><span class="nav-arrow"></span></a>
+        </nav>
+
+        <header class="player-card profile-collapsed">
+            <div class="profile-details" id="profile-details">
+                <div class="player-copy">
+                    <strong> @userName </strong>
+                    <small>@(currentLevel >= 99 ? "Max level reached" : $"{experienceRemaining} EXP needed to level up")</small>
+                </div>
+                <span class="player-current-xp">
+                    <span class="player-current-xp-value">@currentXP</span>
+                    <span class="player-current-xp-divider">/</span>
+                    <span class="player-current-xp-required">@(currentLevel >= 99 ? "MAX" : experienceForNextLevel.ToString())</span>
+                </span>
+                <div class="xp-track">
+                    <span class="xp-track-fill" style="width: @experienceProgress%"></span>
+                    <strong class="xp-track-level">LEVEL @currentLevel</strong>
+                </div>
+            </div>
+            <button class="avatar @(string.IsNullOrWhiteSpace(profileAvatarType) ? "" : "has-custom-image")" type="button"
+                    style="--profile-avatar-color: @ProfileAvatarColour; --profile-avatar-color-dark: @profileAvatarDarkColor;">
+                <img src="@profileAvatarSprite" alt="@(string.IsNullOrWhiteSpace(profileAvatarType) ? "" : $"Profile image: {profileAvatarName}")">
+                <span class="player-level" data-level="@currentLevel" style="--level-progress: @experienceProgress%">LEVEL @currentLevel</span>
+            </button>
+            <div class="coin-counter" id="coinCounterTask">
+                <img src="~/img/coin.png" alt="">
+                <span class="coin-total">
+                    <span id="coin-count"> @coinCount </span>
+                    <small>COINS</small>
+                </span>
+            </div>
+        </header>
+
+        <section class="quiz-carousel">
+            <p class="quiz-availability"><strong id="quizAvailableCount">@Model.Quizzes.Count(quiz => !quiz.IsCompleted)</strong> quizzes available</p>
+            <div class="quiz-card-viewport">
+                <div class="quiz-track" id="quizTrack">
+                    @for (var index = 0; index < Model.Quizzes.Count; index++) {
+                        var quizCard = Model.Quizzes[index];
+                        var quiz = quizCard.Quiz;
+                        <a class="quiz-card @cardColors[index % cardColors.Length] @(quizCard.IsCompleted ? "is-completed" : "")"
+                           asp-area="" asp-controller="Quiz" asp-action="Question" asp-route-id="@quiz.QuizId"
+                           tabindex="@(quizCard.IsCompleted ? "-1" : "0")"
+                           data-completed="@quizCard.IsCompleted.ToString().ToLowerInvariant()">
+                            <span class="card-watermark">@((index + 1).ToString("00"))</span>
+                            @if (quizCard.IsCompleted) {
+                                <span class="quiz-lock-icon">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v8H4v-8a2 2 0 0 1 2-2Zm6 4v3" />
+                                    </svg>
+                                </span>
+                            }
+                            <div class="quiz-title-row">
+                                <h1>@quiz.QuizTitle</h1>
+                                @if (quizCard.IsPriority) {
+                                    <img class="quiz-priority-icon" src="~/img/priority-task.png" alt="Priority quiz">
+                                }
+                            </div>
+                            <div class="quiz-meta">
+                                <span class="time-meta">
+                                    <span>📋</span>
+                                    <span class="quiz-question-count">@quizCard.QuestionCount</span>
+                                </span>
+                                <span class="reward-meta">
+                                    <img src="~/img/coin.png" alt=""><span class="quiz-reward-value">@quiz.CoinRewards</span>
+                                    @if (quizCard.IsPriority) {
+                                        <span class="priority-multiplier">x2</span>
+                                    }
+                                </span>
+                            </div>
+                            <div class="quiz-progress" data-progress="@quizCard.ProgressPercentage"><span></span><strong>@(quizCard.ProgressPercentage)%</strong></div>
+                        </a>
+                    }
+                </div>
+                <p class="quiz-multi-empty" id="multiCategoryEmpty" hidden>No multi-category quizzes available yet.</p>
+            </div>
+            <div class="quiz-category-controls">
+                <button class="is-selected" type="button" data-quiz-category="single">Single Category</button>
+                <!-- <button type="button" data-quiz-category="multi">Multi-Category</button> -->
+            </div>
+        </section>
+
+        <h1 class="page-title">
+            <span class="page-title-label">QUIZ MENU</span>
+        </h1>
+
+        <button class="help-button" id="helpButton" type="button">
+            <img src="~/img/help_icon.png" alt="">
+        </button>
+        <svg focusable="false" width="0" height="0">
+            <filter id="background-water-ripple" x="-15%" y="-15%" width="130%" height="130%">
+                <feTurbulence type="fractalNoise" baseFrequency=".004 .01" numOctaves="2" seed="4" result="water-noise">
+                    <animate attributeName="baseFrequency" values=".004 .01;.007 .014;.004 .01" dur="18s" repeatCount="indefinite" />
+                </feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="water-noise" scale="42" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+        </svg>
+        @await Html.PartialAsync("_HelpPopup")
+        @await Html.PartialAsync("_DeveloperTools")
+    </main>
+</body>

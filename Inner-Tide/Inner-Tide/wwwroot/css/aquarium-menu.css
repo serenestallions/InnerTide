@@ -1,0 +1,3046 @@
+/* MOST OF THE AQUARIUM CSS */
+.aquariumMenuBtn {
+    display: flex;
+    width: 94px;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    color: #fff;
+    background: transparent;
+    font: inherit;
+    text-align: center;
+    text-shadow: 1px 2px 2px rgba(12, 59, 82, .9);
+    cursor: pointer;
+    transition: transform .25s ease, filter .25s ease;
+}
+
+.fish-food-pellet {
+    position: absolute;
+    z-index: 0;
+    background: url("../img/pellet.png") center / contain no-repeat;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: pellet-drop-in .22s ease-out both;
+}
+
+.fish-food-pellet.small {
+    width: 10px;
+    height: 10px;
+}
+
+.fish-food-pellet.large {
+    width: 18px;
+    height: 18px;
+}
+
+@keyframes pellet-drop-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.3);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+.fish-love-heart {
+    position: absolute;
+    z-index: 8;
+    color: #ff3f83;
+    font-size: clamp(42px, 5vw, 64px);
+    line-height: 1;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, .9);
+    text-shadow: 0 2px 3px rgba(80, 14, 47, .8), 0 0 12px rgba(255, 172, 210, .95), 0 0 24px rgba(255, 79, 145, .7);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: fish-heart-rise 1.3s ease-out both;
+}
+
+@keyframes fish-heart-rise {
+    from {
+        opacity: 0;
+        transform: translate(-50%, calc(-50% + 8px)) scale(.5);
+    }
+
+    20% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(-50%, calc(-50% - 64px)) scale(1.3);
+    }
+}
+
+.aquarium-icon-frame {
+    position: relative;
+    display: flex;
+    width: 88px;
+    height: 88px;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    transition: opacity .25s ease;
+}
+
+#storeBtn.is-open .aquarium-icon-frame {
+    opacity: 0;
+}
+
+#storeBtn.is-open .aquarium-menu-label {
+    opacity: 0;
+}
+
+.aquarium-icon-frame > img:not(.editor-inventory-priority) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.editor-inventory-priority {
+    position: absolute;
+    z-index: 1;
+    top: -4px;
+    right: -4px;
+    display: block;
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    opacity: 0;
+    transform: scale(1);
+}
+
+.editor-inventory-priority.is-visible {
+    animation:
+        editor-inventory-priority-fade .35s ease-out forwards,
+        editor-inventory-priority-idle 3.6s 1s ease-in-out infinite;
+}
+
+.editor-inventory-priority.is-visible.is-new-purchase {
+    animation-name: editor-inventory-priority-fade, editor-inventory-priority-purchase;
+    animation-duration: .35s, .7s;
+    animation-delay: 0s, 0s;
+    animation-iteration-count: 1, 1;
+    animation-fill-mode: forwards, forwards;
+}
+
+@keyframes editor-inventory-priority-fade {
+    0% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes editor-inventory-priority-idle {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    8% {
+        transform: scale(1.12);
+    }
+}
+
+@keyframes editor-inventory-priority-purchase {
+    0% {
+        transform: scale(1);
+    }
+
+    38% {
+        transform: scale(1.38);
+    }
+
+    70% {
+        transform: scale(.94);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.editor-inventory-priority[hidden] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html .editor-inventory-priority.is-visible,
+    html .editor-inventory-priority.is-visible.is-new-purchase {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+}
+
+html.reduced-motion .editor-inventory-priority.is-visible,
+html.reduced-motion .editor-inventory-priority.is-visible.is-new-purchase {
+    animation: none;
+    opacity: 1;
+    transform: none;
+}
+
+.aquarium-menu-label {
+    font-family: Neuropolx, serif;
+    font-size: 17px;
+    line-height: 1.1;
+}
+
+.aquariumMenuBtn:hover {
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+}
+
+#sand {
+    position: absolute;
+    bottom: -45px;
+    bottom: -4.1667cqh;
+    left: -10%;
+    z-index: 6;
+    width: 120%;
+    height: 135px;
+    height: 12.5cqh;
+    background: var(--aquarium-sand-back, #dcae20);
+    clip-path: url("#sand-base-shape");
+}
+
+#sand-layer {
+    position: absolute;
+    bottom: 18px;
+    bottom: 1.6667cqh;
+    left: -10%;
+    z-index: 4;
+    width: 120%;
+    height: 150px;
+    height: 13.8889cqh;
+    background: var(--aquarium-sand-middle, #edc833);
+    clip-path: url("#sand-middle-shape");
+}
+
+#sand2 {
+    position: absolute;
+    bottom: -4px;
+    bottom: -.3704cqh;
+    left: -10%;
+    z-index: 1;
+    width: 120%;
+    height: 300px;
+    height: 27.7778cqh;
+    background: var(--aquarium-sand-front, #ffeb70);
+    clip-path: url("#sand-front-shape");
+}
+
+.aquarium-page.editor-mode #sand,
+.aquarium-page.editor-mode #sand-layer,
+.aquarium-page.editor-mode #sand2 {
+    pointer-events: none;
+}
+
+.aquarium-page.editor-mode #sand,
+.aquarium-page.editor-mode #sand-layer,
+.aquarium-page.editor-mode #sand2,
+.aquarium-page.editor-mode .sand-object-grid {
+    transition: filter .2s ease;
+}
+
+.aquarium-page.editor-mode:not([data-editor-layer-type="sand"]) #sand,
+.aquarium-page.editor-mode:not([data-editor-layer-type="sand"]) #sand-layer,
+.aquarium-page.editor-mode:not([data-editor-layer-type="sand"]) #sand2,
+.aquarium-page.editor-mode[data-editor-sand-layer="0"] #sand-layer,
+.aquarium-page.editor-mode[data-editor-sand-layer="0"] #sand,
+.aquarium-page.editor-mode[data-editor-sand-layer="1"] #sand,
+.aquarium-page.editor-mode[data-editor-sand-layer="1"] #sand2,
+.aquarium-page.editor-mode[data-editor-sand-layer="2"] #sand2,
+.aquarium-page.editor-mode[data-editor-sand-layer="2"] #sand-layer {
+    filter: brightness(.42);
+}
+
+.aquarium-page.editor-mode .sand-object-grid:not(.is-active) {
+    filter: brightness(.42);
+}
+
+.sand-object-grid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(28, var(--aquarium-object-grid-cell-size));
+    grid-template-rows: repeat(var(--aquarium-object-grid-visual-rows), var(--aquarium-object-grid-cell-size));
+    justify-content: center;
+    align-content: center;
+    pointer-events: none;
+}
+
+.sand-object-grid[data-sand-layer="0"] {
+    z-index: 3;
+}
+
+.sand-object-grid[data-sand-layer="1"] {
+    z-index: 5;
+}
+
+.sand-object-grid[data-sand-layer="2"] {
+    z-index: 7;
+}
+
+.sand-object-grid[data-sand-layer="3"] {
+    z-index: 3;
+}
+
+.sand-object-grid[data-sand-layer="4"] {
+    z-index: 4;
+}
+
+.sand-object-grid[data-sand-layer="5"] {
+    z-index: 5;
+}
+
+.sand-grid-overlay {
+    position: absolute;
+    z-index: 2;
+    top: var(--aquarium-object-grid-offset-y);
+    left: 0;
+    width: 100%;
+    height: var(--aquarium-object-grid-height);
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity .16s ease, visibility 0s linear .16s;
+}
+
+.sand-grid-overlay::before {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(
+            to bottom,
+            transparent 75%,
+            rgba(196, 137, 16, .72) 75%
+        ),
+        url("../img/grid.png");
+    background-position: 0 0, var(--aquarium-object-grid-offset-x) 0;
+    background-size: 100% 100%, var(--aquarium-object-grid-cell-size) var(--aquarium-object-grid-cell-size);
+    background-repeat: no-repeat, repeat;
+    content: "";
+}
+
+.aquarium-page.editor-mode .sand-object-grid.is-active {
+    pointer-events: auto;
+}
+
+.aquarium-page.editor-mode .sand-grid-overlay.is-visible {
+    opacity: .88;
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+.aquarium-page.editor-mode .sand-grid-overlay.is-water-visible {
+    opacity: .38;
+}
+
+.aquarium-page.editor-mode .sand-grid-overlay.is-water-visible::before {
+    inset: 0 0 75%;
+    background-image: url("../img/grid.png");
+    background-size: var(--aquarium-object-grid-cell-size) var(--aquarium-object-grid-cell-size);
+    background-repeat: repeat;
+}
+
+.editor-placement-notice {
+    position: absolute;
+    z-index: 45;
+    bottom: 24px;
+    left: 50%;
+    max-width: min(90vw, 520px);
+    padding: 10px 18px;
+    border: 2px solid rgba(255, 225, 71, .95);
+    border-radius: 12px;
+    background: rgba(18, 97, 132, .96);
+    box-shadow: 0 4px 14px rgba(0, 34, 52, .45);
+    color: #fff;
+    font-family: "Neuropolx", sans-serif;
+    font-size: clamp(12px, 1.2vw, 16px);
+    text-align: center;
+    transform: translateX(-50%);
+}
+
+.editor-placement-notice[hidden] {
+    display: none;
+}
+
+.aquarium-object {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+    isolation: isolate;
+    place-items: center;
+    padding: 3px;
+    border: 0;
+    color: inherit;
+    background-color: transparent;
+    background-image: none;
+    appearance: none;
+    background-size: var(--object-grid-cell-width) var(--object-grid-cell-height);
+    background-repeat: repeat;
+    cursor: grab;
+    touch-action: none;
+    opacity: 0;
+    transition: opacity .6s ease;
+}
+
+@property --object-footprint-tint {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: rgba(255, 0, 0, .72);
+}
+
+.aquarium-page.editor-mode .aquarium-object::before,
+.aquarium-object-drag-preview::before {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    background-image:
+        linear-gradient(var(--object-footprint-tint), var(--object-footprint-tint)),
+        url("../img/grid.png");
+    background-size: 100% 100%, var(--object-grid-cell-width) var(--object-grid-cell-height);
+    background-repeat: no-repeat, repeat;
+    background-blend-mode: color, normal;
+    content: "";
+    transition: --object-footprint-tint .65s ease;
+}
+
+.aquarium-page.editor-mode .aquarium-object.is-placement-preview::before,
+.aquarium-object-drag-preview::before {
+    --object-footprint-tint: rgba(0, 255, 48, .72);
+}
+
+.aquarium-object.is-loaded {
+    opacity: 1;
+}
+
+.aquarium-object-drag-preview {
+    opacity: 0;
+    animation: aquarium-object-reveal .6s ease forwards;
+}
+
+@keyframes aquarium-object-reveal {
+    to {
+        opacity: 1;
+    }
+}
+
+.aquarium-page.editor-mode .sand-object-grid:not(.is-active) .aquarium-object,
+.aquarium-page:not(.editor-mode) .aquarium-object {
+    pointer-events: none;
+}
+
+.aquarium-page:not(.editor-mode) .aquarium-object.is-record-player {
+    pointer-events: auto;
+    cursor: zoom-in;
+    touch-action: manipulation;
+}
+
+.aquarium-page:not(.editor-mode) .aquarium-object.is-record-player img {
+    pointer-events: auto;
+}
+
+.aquarium-page:not(.editor-mode) .sand-object-grid.is-record-player-layer {
+    z-index: 8;
+}
+
+.inventoryObjectGrabbable {
+    cursor: grab;
+    touch-action: none;
+}
+
+.inventoryObjectGrabbable:active {
+    cursor: grabbing;
+}
+
+.aquarium-object:active {
+    cursor: grabbing;
+}
+
+.aquarium-object img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: max(100%, var(--object-grid-image-width, 0px));
+    height: max(100%, var(--object-grid-image-height, 0px));
+    object-fit: contain;
+    object-position: center;
+    pointer-events: none;
+    filter: drop-shadow(0 5px 6px rgba(0, 12, 24, .65));
+    transform: scale(3.3);
+}
+
+.aquarium-object.is-anchor img,
+.aquarium-object-drag-preview.is-anchor img {
+    transform: scale(2);
+}
+
+.sand-castle-art {
+    position: absolute;
+    z-index: 1;
+    display: block;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--object-grid-image-width, 0px));
+    height: max(100%, var(--object-grid-image-height, 0px));
+    isolation: isolate;
+    transform: translate(-50%, -50%) scale(2.8);
+}
+
+.aquarium-object .sand-castle-art img,
+.aquarium-object-drag-preview .sand-castle-art img {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    transform: none;
+}
+
+.sand-castle-art::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    background-color: var(--sand-castle-color);
+    content: "";
+    mask-image: var(--sand-castle-sprite);
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+    mix-blend-mode: color;
+    opacity: 1;
+    pointer-events: none;
+}
+
+.sand-castle-multiply-tint {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    background-color: var(--sand-castle-color);
+    mask-image: var(--sand-castle-sprite);
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+}
+
+.sand-object-grid[data-sand-layer="0"] .aquarium-object.is-sand-castle,
+.aquarium-object-drag-preview.is-sand-castle[data-sand-layer="0"] {
+    --sand-castle-color: var(--aquarium-sand-front, #dcae20);
+}
+
+.sand-object-grid[data-sand-layer="1"] .aquarium-object.is-sand-castle,
+.aquarium-object-drag-preview.is-sand-castle[data-sand-layer="1"] {
+    --sand-castle-color: var(--aquarium-sand-middle, #edc833);
+}
+
+.sand-object-grid[data-sand-layer="2"] .aquarium-object.is-sand-castle,
+.aquarium-object-drag-preview.is-sand-castle[data-sand-layer="2"] {
+    --sand-castle-color: var(--aquarium-sand-back, #edc833);
+}
+
+.aquarium-object.is-diver img,
+.aquarium-object-drag-preview.is-diver img {
+  transform: scale(4.8);
+}
+
+.aquarium-object.is-diver:not(.is-moving) img {
+    animation: scuba-diver-float 2.4s ease-in-out infinite;
+}
+
+.scuba-diver-bubble {
+    z-index: 2;
+    bottom: auto;
+    --bubble-duration: 3.2s;
+    pointer-events: none;
+}
+
+.scuba-diver-bubble.bubble-one {
+    top: 28%;
+    left: 34%;
+}
+
+.scuba-diver-bubble.bubble-two {
+    top: 46%;
+    left: 72%;
+    --bubble-delay: -1s;
+}
+
+.scuba-diver-bubble.bubble-three {
+    top: 64%;
+    left: 27%;
+    --bubble-delay: -2s;
+}
+
+.aquarium-object.is-moving .scuba-diver-bubble {
+    display: none;
+}
+
+.aquarium-page.editor-mode .aquarium-object.is-diver img {
+    animation: none;
+}
+
+.aquarium-page.editor-mode .scuba-diver-bubble {
+    display: none;
+}
+
+@keyframes scuba-diver-float {
+    0%, 100% {
+        translate: 0 0;
+        rotate: -2deg;
+    }
+
+    50% {
+        translate: 0 -4px;
+        rotate: 2deg;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aquarium-object.is-diver img {
+        animation: none;
+    }
+
+    .scuba-diver-bubble {
+        display: none;
+    }
+}
+
+html.reduced-motion .aquarium-object.is-diver img {
+    animation: none;
+}
+
+html.reduced-motion .scuba-diver-bubble {
+    display: none;
+}
+
+.inventoryObjectGrabbable.is-anchor .item-preview {
+    transform: scale(.65);
+}
+
+.aquarium-object.is-moving {
+    opacity: .2;
+}
+
+.aquarium-object-drag-preview {
+    position: fixed;
+    z-index: 40;
+    isolation: isolate;
+    overflow: visible;
+    display: grid;
+    place-items: center;
+    padding: 3px;
+    background-image: url("../img/grid.png");
+    background-size: var(--object-grid-cell-width) var(--object-grid-cell-height);
+    background-repeat: repeat;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+}
+
+.aquarium-object-drag-preview img {
+    position: relative;
+    z-index: 1;
+    width: max(100%, var(--object-grid-image-width, 0px));
+    height: max(100%, var(--object-grid-image-height, 0px));
+    object-fit: contain;
+    object-position: center;
+    filter: drop-shadow(0 5px 6px rgba(0, 12, 24, .72));
+    transform: scale(3.3);
+}
+
+#aquarium {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+    container-type: size;
+    overflow: hidden;
+    --aquarium-object-grid-cell-size: calc(100cqw / 28);
+    --aquarium-object-grid-visual-rows: 16;
+    --aquarium-object-grid-width: 100%;
+    --aquarium-object-grid-height: 100%;
+    --aquarium-object-grid-offset-x: 0px;
+    --aquarium-object-grid-offset-y: 0px;
+    background-color: var(--aquarium-base-color, #0086B6);
+}
+
+.aquarium-scene {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+    .aquarium-scene::before {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        background-image: var(--aquarium-background-image, url("../backgrounds/Aquarium_1.png"));
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        content: "";
+        opacity: 0.5;
+        filter: var(--aquarium-background-tint, none);
+        transition: opacity .5s ease;
+    }
+
+.aquarium-scene::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: color-mix(in srgb, var(--aquarium-background-tint-color, transparent) 55%, transparent);
+    content: "";
+    transition: background .2s ease;
+}
+
+.aquarium-fish-info-backdrop {
+    position: fixed;
+    z-index: 50;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(0, 20, 36, .48);
+    opacity: 0;
+    transition: opacity .35s ease;
+    cursor: default;
+}
+
+.aquarium-fish-info-backdrop.is-visible {
+    opacity: 1;
+}
+
+.aquarium-fish-info {
+    position: fixed;
+    z-index: 62;
+    top: 50%;
+    right: clamp(16px, 3vw, 48px);
+    display: flex;
+    width: min(420px, 36vw);
+    max-height: min(78vh, 700px);
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    padding: 34px 30px;
+    border: 4px solid rgba(198, 250, 255, .95);
+    border-radius: 30px;
+    background: linear-gradient(145deg, rgba(10, 112, 147, .96), rgba(4, 56, 93, .97));
+    box-shadow: inset 0 0 20px rgba(255,255,255,.16), 0 12px 40px rgba(0, 15, 33, .55);
+    color: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(110%, -50%);
+    transition: opacity .3s ease, transform .55s cubic-bezier(.22, 1, .36, 1);
+}
+
+.aquarium-fish-info.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(0, -50%);
+}
+
+.aquarium-completion-dialog {
+    box-sizing: border-box;
+    width: min(720px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100vh - 32px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: transparent;
+    color: #fff;
+    opacity: 0;
+    transform: scale(.72) rotate(-4deg);
+    transition: opacity .35s ease, transform .65s cubic-bezier(.16, 1, .3, 1);
+}
+
+.aquarium-completion-dialog[open] {
+    display: grid;
+    place-items: center;
+}
+
+.aquarium-completion-dialog.is-visible {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+}
+
+.aquarium-completion-dialog::backdrop {
+    background: rgba(1, 9, 28, .84);
+    opacity: 0;
+    backdrop-filter: blur(8px);
+    transition: opacity .4s ease;
+}
+
+.aquarium-completion-dialog.is-visible::backdrop {
+    opacity: 1;
+}
+
+.aquarium-completion-card {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: 100%;
+    overflow: hidden;
+    padding: clamp(36px, 7vw, 72px) clamp(24px, 7vw, 70px);
+    border: 3px solid rgba(255, 232, 153, .98);
+    border-radius: 34px;
+    background:
+        radial-gradient(ellipse at 50% 0, rgba(102, 235, 255, .28), transparent 58%),
+        linear-gradient(145deg, rgba(9, 63, 101, .99), rgba(4, 20, 52, .99));
+    box-shadow:
+        0 0 0 7px rgba(255, 227, 139, .14),
+        0 0 80px rgba(97, 227, 255, .36),
+        0 28px 90px rgba(0, 0, 0, .72),
+        inset 0 0 34px rgba(216, 251, 255, .14);
+    text-align: center;
+}
+
+.aquarium-completion-card::before {
+    position: absolute;
+    z-index: 0;
+    inset: -80% -45%;
+    background: linear-gradient(110deg, transparent 43%, rgba(255, 255, 255, .18) 50%, transparent 57%);
+    animation: aquarium-completion-shine 3.6s ease-in-out infinite;
+    content: "";
+    pointer-events: none;
+}
+
+.aquarium-completion-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+.aquarium-completion-kicker {
+    margin: 0 0 14px;
+    color: #9af4ff;
+    font-size: clamp(12px, 1.8vw, 17px);
+    font-weight: 800;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+}
+
+.aquarium-completion-card h2 {
+    margin: 0;
+    font-size: clamp(42px, 8vw, 82px);
+    font-weight: 900;
+    line-height: .98;
+    background: linear-gradient(180deg, #fff8cc 5%, #ffd768 55%, #ffad45 100%);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 5px 0 rgba(87, 42, 19, .45)) drop-shadow(0 0 20px rgba(255, 222, 121, .38));
+}
+
+.aquarium-completion-message {
+    max-width: 470px;
+    margin: 22px auto 30px;
+    color: rgba(238, 251, 255, .94);
+    font-size: clamp(16px, 2.2vw, 21px);
+    line-height: 1.5;
+}
+
+.aquarium-completion-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.aquarium-completion-continue,
+.aquarium-completion-new {
+    min-width: 170px;
+    padding: 13px 28px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 850;
+    cursor: pointer;
+    transition: transform .18s ease, filter .18s ease;
+}
+
+.aquarium-completion-continue {
+    border: 2px solid rgba(255, 248, 216, .9);
+    background: linear-gradient(180deg, #ffe58a, #ffbd4f);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .32), inset 0 2px 0 rgba(255, 255, 255, .65);
+    color: #29314c;
+}
+
+.aquarium-completion-new {
+    border: 2px solid rgba(154, 244, 255, .86);
+    background: linear-gradient(145deg, rgba(22, 118, 157, .95), rgba(8, 63, 107, .98));
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .3), inset 0 2px 0 rgba(255, 255, 255, .22);
+    color: #f0fdff;
+}
+
+.aquarium-completion-continue:hover,
+.aquarium-completion-new:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+}
+
+.aquarium-completion-continue:focus-visible,
+.aquarium-completion-new:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+}
+
+@keyframes aquarium-completion-shine {
+    0%, 20% {
+        transform: translateX(-58%) rotate(8deg);
+    }
+
+    70%, 100% {
+        transform: translateX(58%) rotate(8deg);
+    }
+}
+
+.aquarium-fish-info-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.tank-store-panel .pellet-store-item {
+    font: inherit;
+    text-align: left;
+}
+
+.store-pellet-preview {
+    display: block;
+    flex: 0 0 auto;
+    background: url("../img/pellet.png") center / contain no-repeat;
+}
+
+.store-pellet-preview.small {
+    width: 18px;
+    height: 18px;
+}
+
+.store-pellet-preview.large {
+    width: 34px;
+    height: 34px;
+}
+
+.pellet-store-item .store-item-image {
+    display: grid;
+    place-items: center;
+}
+
+.aquarium-fish-info-close img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.aquarium-fish-info-close:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.aquarium-fish-info-eyebrow {
+    margin: 0;
+    color: #a8f4ff;
+    font-family: "Neuropolx", sans-serif;
+    font-size: 12px;
+    letter-spacing: .12em;
+}
+
+.aquarium-fish-info-eyebrow[hidden] {
+    display: none;
+}
+
+.aquarium-fish-info h2 {
+    margin: 0;
+    padding-right: 30px;
+    font-family: "Aquino", "Neuropolx", sans-serif;
+    font-size: clamp(26px, 2.4vw, 38px);
+    line-height: 1.05;
+    text-shadow: 0 2px 6px rgba(0, 23, 45, .55);
+}
+
+.aquarium-fish-info-description {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+.aquarium-fish-info.is-music-panel {
+    box-sizing: border-box;
+}
+
+.aquarium-music-track-list {
+    display: grid;
+    gap: 10px;
+}
+
+.aquarium-music-track-list[hidden] {
+    display: none;
+}
+
+#aquariumMusicNowPlaying[hidden] {
+    display: none;
+}
+
+.aquarium-music-track {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 2px solid rgba(198, 250, 255, .4);
+    border-radius: 14px;
+    color: #fff;
+    background: rgba(5, 65, 99, .7);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+
+.aquarium-music-track:hover,
+.aquarium-music-track.is-playing {
+    border-color: #a8f4ff;
+    background: rgba(20, 125, 155, .88);
+}
+
+.aquarium-music-track:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.aquarium-fish-info-facts[hidden] {
+    display: none;
+}
+
+.aquarium-fish-info-facts h3 {
+    margin: 0 0 8px;
+    color: #a8f4ff;
+    font-family: "Neuropolx", sans-serif;
+    font-size: 16px;
+}
+
+.aquarium-fish-info-facts ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding-left: 20px;
+    line-height: 1.45;
+}
+
+.aquarium-page #fishContainer {
+    transform-origin: center;
+}
+
+.aquarium-page .aquarium-scene {
+    transform: rotate(var(--aquarium-roll-angle, 0deg));
+    transform-origin: center;
+    transition: transform .14s ease-out;
+}
+
+.aquarium-page #fishContainer,
+.aquarium-page #sand,
+.aquarium-page #sand2,
+.aquarium-page .sand-object-grid {
+    transform: rotate(var(--aquarium-roll-angle, 0deg));
+    transform-origin: center;
+    transition: transform .14s ease-out;
+}
+
+.aquarium-page.is-fish-focused #fishContainer {
+    transform: translate3d(var(--fish-camera-layer-x, 0px), var(--fish-camera-layer-y, 0px), 0) scale(var(--fish-camera-scale, 1)) rotate(var(--aquarium-roll-angle, 0deg));
+    transform-origin: 0 0;
+    transition: none;
+    will-change: transform;
+}
+
+.aquarium-page.is-fish-focused .aquarium-scene {
+    transform: translate3d(var(--fish-camera-layer-x, 0px), var(--fish-camera-layer-y, 0px), 0) scale(var(--fish-camera-scale, 1)) rotate(var(--aquarium-roll-angle, 0deg));
+    transform-origin: 0 0;
+    transition: none;
+    will-change: transform;
+}
+
+.aquarium-page.is-fish-focused #sand,
+.aquarium-page.is-fish-focused #sand2,
+.aquarium-page.is-fish-focused .sand-object-grid {
+    transform: translate3d(var(--fish-camera-layer-x, 0px), var(--fish-camera-layer-y, 0px), 0) scale(var(--fish-camera-scale, 1)) rotate(var(--aquarium-roll-angle, 0deg));
+    transform-origin: 0 0;
+    transition: none;
+    will-change: transform;
+}
+
+.aquarium-page.is-fish-focused #sand-layer {
+    transform: translate3d(var(--fish-camera-layer-x, 0px), var(--fish-camera-layer-y, 0px), 0) scale(var(--fish-camera-scale, 1));
+    transform-origin: 0 0;
+    transition: none;
+    will-change: transform;
+}
+
+.aquarium-page.is-fish-focused #fishContainer {
+    z-index: 60;
+    pointer-events: none;
+}
+
+.aquarium-page.is-fish-focused .sand-object-grid.is-music-focus-layer {
+    z-index: 61;
+}
+
+.aquarium-page.is-fish-focused .sand-object-grid.is-music-focus-layer .aquarium-object.is-record-player,
+.aquarium-page.is-fish-focused .sand-object-grid.is-music-focus-layer .aquarium-object.is-record-player img {
+    pointer-events: none;
+}
+
+.aquarium-page.is-fish-focused .aquariumFish:not(.is-focused-fish) {
+    opacity: .4;
+}
+
+.aquarium-page:not(.editor-mode) .aquariumGrabbable {
+    cursor: zoom-in;
+}
+
+html.reduced-motion .aquarium-fish-info,
+html.reduced-motion .aquarium-fish-info-backdrop {
+    transition: none;
+}
+
+html.reduced-motion .aquarium-completion-dialog,
+html.reduced-motion .aquarium-completion-dialog::backdrop,
+html.reduced-motion .aquarium-completion-card::before {
+    transition: none;
+    animation: none;
+}
+
+html.reduced-motion .aquarium-page[data-aquarium-number="5"] .aquarium-scene .aquarium-bubble,
+html.reduced-motion .aquarium-page[data-aquarium-number="5"] .aquarium-scene .aquarium-bubble::before,
+html.reduced-motion .aquarium-page[data-aquarium-number="5"] .aquariumFish > img {
+    animation: none;
+}
+
+html.reduced-motion .aquarium-page[data-aquarium-number="5"] .aquarium-scene .aquarium-bubble {
+    bottom: var(--star-rest-bottom);
+    opacity: .85;
+}
+
+.aquarium-bubbles {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    opacity: 1;
+    transition: opacity .4s ease;
+}
+
+.aquarium-bubble {
+    --bubble-size: 22px;
+    --bubble-duration: 9s;
+    --bubble-delay: 0s;
+    position: absolute;
+    bottom: calc(-1 * var(--bubble-size));
+    left: var(--bubble-left);
+    width: var(--bubble-size);
+    aspect-ratio: 1;
+    border: 1px solid rgba(225, 255, 255, .75);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 32% 25%, rgba(255,255,255,.95) 0 5%, rgba(220,255,255,.62) 10%, transparent 34%), radial-gradient(ellipse at 70% 78%, rgba(105,225,255,.28), transparent 52%), linear-gradient(135deg, rgba(255,255,255,.34), rgba(147,240,255,.08) 55%, rgba(255,255,255,.4));
+    box-shadow: inset -3px -4px 8px rgba(157,246,255,.2), inset 2px 2px 5px rgba(255,255,255,.55), 0 0 8px rgba(188,250,255,.25);
+    opacity: 0;
+    animation: aquarium-bubble-rise var(--bubble-duration) linear var(--bubble-delay) infinite;
+}
+
+.fish-trail-bubble {
+    position: absolute;
+    z-index: 2;
+    border: 1px solid rgba(225, 255, 255, .8);
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 25%, rgba(255,255,255,.95), rgba(147,240,255,.2) 70%);
+    box-shadow: 0 0 5px rgba(188,250,255,.35);
+    opacity: .8;
+    pointer-events: none;
+    animation: fish-bubble-rise 2.2s ease-out forwards;
+}
+
+.glass-tap-ripple {
+    position: absolute;
+    z-index: 3;
+    width: 24px;
+    aspect-ratio: 1;
+    border: 2px solid rgba(220, 252, 255, .95);
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(151, 238, 255, .8), inset 0 0 7px rgba(151, 238, 255, .55);
+    opacity: 0;
+    pointer-events: none;
+    animation: glass-tap-ripple .65s ease-out forwards;
+}
+
+@keyframes glass-tap-ripple {
+    0% {
+        opacity: .9;
+        transform: translate(-50%, -50%) scale(.35);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(3);
+    }
+}
+
+html.reduced-motion .glass-tap-ripple {
+    animation: none;
+    opacity: .8;
+}
+
+@keyframes fish-bubble-rise {
+    to {
+        opacity: 0;
+        transform: translate3d(var(--bubble-drift), -34px, 0) scale(.5);
+    }
+}
+
+    .aquarium-bubble::before {
+        position: absolute;
+        top: 18%;
+        left: 20%;
+        width: 24%;
+        height: 15%;
+        border-radius: 50%;
+        background: rgba(255,255,255,.9);
+        content: "";
+        transform: rotate(-35deg);
+    }
+
+.bubble-one {
+    --bubble-left: 12%;
+    --bubble-size: 18px;
+    --bubble-duration: 8s;
+    --bubble-delay: -1s;
+}
+
+.bubble-two {
+    --bubble-left: 25%;
+    --bubble-size: 30px;
+    --bubble-duration: 11s;
+    --bubble-delay: -7s;
+}
+
+.bubble-three {
+    --bubble-left: 39%;
+    --bubble-size: 14px;
+    --bubble-duration: 7s;
+    --bubble-delay: -3s;
+}
+
+.bubble-four {
+    --bubble-left: 54%;
+    --bubble-size: 24px;
+    --bubble-duration: 10s;
+    --bubble-delay: -8s;
+}
+
+.bubble-five {
+    --bubble-left: 68%;
+    --bubble-size: 16px;
+    --bubble-duration: 8.5s;
+    --bubble-delay: -4s;
+}
+
+.bubble-six {
+    --bubble-left: 79%;
+    --bubble-size: 34px;
+    --bubble-duration: 12s;
+    --bubble-delay: -10s;
+}
+
+.bubble-seven {
+    --bubble-left: 88%;
+    --bubble-size: 20px;
+    --bubble-duration: 9.5s;
+    --bubble-delay: -5s;
+}
+
+.bubble-eight {
+    --bubble-left: 46%;
+    --bubble-size: 12px;
+    --bubble-duration: 6.5s;
+    --bubble-delay: -2s;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquarium-scene .aquarium-bubble {
+    bottom: calc(-1 * var(--star-size));
+    width: var(--star-size);
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(220, 246, 255, .92) 0 8%, rgba(114, 191, 255, .3) 34%, transparent 74%);
+    box-shadow: none;
+    opacity: .8;
+    animation: aquarium-star-rise var(--bubble-duration) linear var(--bubble-delay) infinite;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquarium-scene .aquarium-bubble::before {
+    top: 10%;
+    left: 10%;
+    width: 80%;
+    height: 80%;
+    border-radius: 0;
+    background: #e9f8ff;
+    clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+    filter: drop-shadow(0 0 4px rgba(165, 219, 255, .95));
+    transform: none;
+    animation: aquarium-star-twinkle var(--star-twinkle-duration, 2.8s) ease-in-out var(--bubble-delay) infinite;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquarium-scene .bubble-one {
+    --star-size: 16px;
+    --star-twinkle-duration: 3.1s;
+    --star-rest-bottom: 70%;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquarium-scene .bubble-two {
+    --star-size: 23px;
+    --star-twinkle-duration: 4.7s;
+    --star-rest-bottom: 42%;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquarium-scene .bubble-three {
+    --star-size: 12px;
+    --star-twinkle-duration: 3.8s;
+    --star-rest-bottom: 82%;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquarium-scene .bubble-four {
+    --star-size: 19px;
+    --star-twinkle-duration: 5.2s;
+    --star-rest-bottom: 55%;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquarium-scene .bubble-five {
+    --star-size: 14px;
+    --star-twinkle-duration: 3.4s;
+    --star-rest-bottom: 75%;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquarium-scene .bubble-six {
+    --star-size: 25px;
+    --star-twinkle-duration: 5.8s;
+    --star-rest-bottom: 32%;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquarium-scene .bubble-seven {
+    --star-size: 17px;
+    --star-twinkle-duration: 4.3s;
+    --star-rest-bottom: 63%;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquarium-scene .bubble-eight {
+    --star-size: 11px;
+    --star-twinkle-duration: 4.9s;
+    --star-rest-bottom: 25%;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquariumFish::before {
+    position: absolute;
+    z-index: 2;
+    top: var(--helmet-y, 5%);
+    left: var(--helmet-x, 27%);
+    width: 30%;
+    aspect-ratio: 1;
+    transform: scale(var(--helmet-scale, 1));
+    transform-origin: top left;
+    border: 1.5px solid rgba(208, 240, 255, .88);
+    border-radius: 50%;
+    background:
+        radial-gradient(ellipse at 29% 20%, rgba(255, 255, 255, .72) 0 5%, rgba(224, 246, 255, .32) 12%, transparent 29%),
+        linear-gradient(145deg, rgba(164, 220, 255, .3), rgba(71, 151, 221, .15) 58%, rgba(35, 109, 188, .3));
+    box-shadow: inset 0 0 8px rgba(225, 247, 255, .46), 0 0 8px rgba(111, 190, 255, .42);
+    backdrop-filter: blur(1px);
+    content: "";
+    pointer-events: none;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquariumFish > img {
+    animation: aquarium-space-fish-float 5.8s ease-in-out infinite;
+    transform-origin: center;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquariumFish:nth-of-type(3n + 2) > img {
+    animation-duration: 6.7s;
+    animation-delay: -2.4s;
+}
+
+.aquarium-page[data-aquarium-number="5"] .aquariumFish:nth-of-type(3n) > img {
+    animation-duration: 7.4s;
+    animation-delay: -4.1s;
+}
+
+@keyframes aquarium-star-rise {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale(.62);
+    }
+
+    10% {
+        opacity: .85;
+    }
+
+    50% {
+        opacity: .75;
+        transform: translate3d(18px, -50vh, 0) scale(1);
+    }
+
+    90% {
+        opacity: .65;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate3d(-12px, -110vh, 0) scale(1.08);
+    }
+}
+
+@keyframes aquarium-star-twinkle {
+    0%, 100% {
+        opacity: .36;
+        transform: scale(.62) rotate(-8deg);
+        filter: drop-shadow(0 0 2px rgba(131, 197, 255, .5));
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.12) rotate(8deg);
+        filter: drop-shadow(0 0 8px rgba(185, 225, 255, .95));
+    }
+}
+
+@keyframes aquarium-space-fish-float {
+    0%, 100% {
+        transform: translateY(0) rotate(-.5deg);
+    }
+
+    50% {
+        transform: translateY(-8px) rotate(.5deg);
+    }
+}
+
+@keyframes aquarium-bubble-rise {
+    0% {
+        transform: translate3d(0, 0, 0) scale(.75);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: .85;
+    }
+
+    50% {
+        transform: translate3d(18px, -50vh, 0) scale(1);
+        opacity: .75;
+    }
+
+    90% {
+        opacity: .65;
+    }
+
+    100% {
+        transform: translate3d(-12px, -110vh, 0) scale(1.08);
+        opacity: 0;
+    }
+}
+
+.aquarium-page #aquarium {
+    opacity: 1;
+    transition: opacity 1s ease;
+}
+
+.aquarium-page {
+    background: var(--aquarium-base-color, #0086B6);
+}
+
+.aquarium-new-entry-fade {
+    position: fixed;
+    z-index: 10000;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .85s ease;
+}
+
+.aquarium-page.aquarium-new-enter .aquarium-new-entry-fade {
+    opacity: 1;
+}
+
+    .aquarium-page.aquarium-enter #aquarium {
+        opacity: 0;
+    }
+
+    .aquarium-page .task-tab {
+        z-index: 20;
+        opacity: 0;
+        transform: translateX(-110%);
+        transition: left .95s cubic-bezier(.22, 1, .36, 1), width .95s cubic-bezier(.22, 1, .36, 1), border-radius .8s ease, background .8s ease, box-shadow .8s ease, transform .75s cubic-bezier(.22, 1, .36, 1), opacity .45s ease;
+    }
+
+    .aquarium-page.aquarium-ready .task-tab {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+.aquarium-page.aquarium-selector-enter #storeCoinDiv,
+.aquarium-page.aquarium-selector-enter .menu-buttons,
+.aquarium-page.aquarium-selector-enter .aquarium-hide-button,
+.aquarium-page.aquarium-selector-enter #journalButton,
+.aquarium-page.aquarium-selector-enter .help-button {
+    transition: transform .75s cubic-bezier(.22, 1, .36, 1), opacity .45s ease;
+}
+
+.aquarium-page.aquarium-selector-enter .aquarium-bubbles {
+    transition: opacity .85s ease;
+}
+
+.aquarium-page.aquarium-selector-enter:not(.aquarium-ready) .aquarium-bubbles {
+    opacity: 0;
+}
+
+.aquarium-page.aquarium-selector-enter:not(.aquarium-ready) #storeCoinDiv {
+    opacity: 0;
+    transform: translateX(calc(100% + 4vw));
+}
+
+.aquarium-page.aquarium-selector-enter:not(.aquarium-ready) .menu-buttons {
+    opacity: 0;
+    transform: translateX(calc(-100% - 13.5vw - 24px));
+}
+
+.aquarium-page.aquarium-selector-enter:not(.aquarium-ready) .aquarium-hide-button {
+    opacity: 0;
+    transform: translateX(calc(100% + 4vw));
+}
+
+.aquarium-page.aquarium-selector-enter:not(.aquarium-ready) #journalButton {
+    opacity: 0;
+    transform: translate(-50%, calc(100% + 80px));
+}
+
+.aquarium-page.aquarium-selector-enter:not(.aquarium-ready) .help-button {
+    opacity: 0;
+    transform: translateX(calc(-100% - 4vw));
+}
+
+.aquarium-page.aquarium-selector-enter #aquarium {
+    transition-duration: .65s;
+}
+
+#journalButton {
+    position: absolute;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-content: center;
+    justify-content: center;
+    bottom: 50px;
+    bottom: 4.6296cqh;
+    left: 50%;
+    transform: translateX(-50%);
+    cursor: pointer;
+    transition: .3s;
+}
+
+.journalText {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .12em;
+    font-size: 11vh;
+    font-size: 11cqh;
+    text-decoration: none;
+}
+
+.journalText b {
+    position: static;
+    transform: none;
+}
+
+#journalButton:hover {
+    transform: translateX(-50%) scale(1.05);
+}
+
+#coinCounterAquarium {
+    position: relative;
+    display: flex;
+    align-content: center;
+    justify-content: center;
+    right: 5%;
+    top: -24px;
+    margin-right: 48px;
+    transform: none;
+}
+
+#storeCoinDiv {
+    position: absolute;
+    z-index: 11;
+    top: 5%;
+    right: 2%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.menu-buttons {
+    position: absolute;
+    z-index: 11;
+    top: 2.5%;
+    left: calc(13.5% + 14px);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.tank-store-backdrop {
+    position: absolute;
+    z-index: 12;
+    inset: 0;
+    background: rgba(0, 34, 67, .12);
+    opacity: 0;
+    transition: opacity .28s ease;
+    cursor: default;
+}
+
+.tank-store-backdrop.is-open {
+    opacity: 1;
+}
+
+.tank-store-panel {
+    position: absolute;
+    z-index: 13;
+    top: 15%;
+    right: 3.5%;
+    display: flex;
+    width: min(500px, calc(100% - 26%));
+    height: min(520px, 68vh);
+    min-height: 300px;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 14px 12px 12px;
+    border: 7px solid rgba(195, 250, 255, .96);
+    border-radius: 30px;
+    background: linear-gradient(145deg, rgba(199, 249, 250, .72), rgba(106, 204, 222, .58));
+    box-shadow: inset 0 0 0 3px rgba(38, 153, 193, .75), inset 0 0 20px rgba(255,255,255,.7), 0 0 18px rgba(127, 239, 255, .8), 0 8px 24px rgba(0, 35, 66, .48);
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(.76);
+    transform-origin: 82% 16%;
+    transition: opacity .28s ease, transform .38s cubic-bezier(.2,.8,.2,1);
+}
+
+.inventory-fish-limit-message {
+    position: absolute;
+    z-index: 20;
+    padding: 12px 16px;
+    border: 2px solid #a91616;
+    border-radius: 12px;
+    background: #ffe4e4;
+    box-shadow: 0 4px 14px rgba(55, 0, 0, .35);
+    color: #861212;
+    font-weight: 700;
+    opacity: 0;
+    text-align: center;
+    transform: scale(.76);
+    transform-origin: top left;
+    transition: opacity .25s ease, transform .25s ease;
+    pointer-events: none;
+}
+
+.inventory-fish-limit-message.is-visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.fish-startle-message {
+    position: absolute;
+    z-index: 50;
+    top: 50%;
+    left: 50%;
+    width: min(680px, calc(100% - 32px));
+    padding: 14px 20px;
+    border: 2px solid rgba(210, 249, 255, .9);
+    border-radius: 14px;
+    background: rgba(0, 55, 75, .9);
+    box-shadow: 0 5px 18px rgba(0, 26, 43, .45);
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.4;
+    opacity: 0;
+    text-align: center;
+    transform: translate(-50%, calc(-50% - 20px));
+    transition: opacity .3s ease, transform .3s ease;
+    pointer-events: none;
+}
+
+.fish-startle-message[hidden] {
+    display: none;
+}
+
+.fish-startle-message.is-visible {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+}
+
+html.reduced-motion .fish-startle-message {
+    transition: none;
+}
+
+.editor-inventory-backdrop {
+    position: absolute;
+    z-index: 30;
+    inset: 0;
+    background: rgba(0, 31, 39, .32);
+    opacity: 0;
+    transition: opacity .28s ease;
+}
+
+.editor-inventory-backdrop.is-open {
+    opacity: 1;
+}
+
+.editor-inventory-heading {
+    position: absolute;
+    z-index: 33;
+    top: calc(50% - min(410px, 44vh) - 58px);
+    left: 50%;
+    margin: 0;
+    color: #e9ffe8;
+    font: 900 clamp(24px, 3vw, 40px)/1 "Neuropolx", sans-serif;
+    letter-spacing: .04em;
+    text-shadow: 0 3px 0 #205d28, 0 0 14px rgba(173, 255, 164, .65);
+    opacity: 0;
+    transform: translate(-50%, 10px);
+    transition: opacity .28s ease, transform .38s cubic-bezier(.2,.8,.2,1);
+    pointer-events: none;
+}
+
+.editor-inventory-heading.is-open {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.editor-inventory-panel {
+    position: absolute;
+    z-index: 32;
+    top: 50%;
+    right: auto;
+    left: 50%;
+    display: flex;
+    width: min(1040px, 92vw);
+    height: min(820px, 88vh);
+    min-height: min(480px, 78vh);
+    flex-direction: column;
+    transform: translate(-50%, -50%) scale(.76);
+    transform-origin: center;
+}
+
+.tank-store-panel.editor-inventory-panel.is-open {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.tank-store-panel.editor-inventory-panel {
+    border-color: rgba(215, 255, 203, .98);
+    background: linear-gradient(145deg, rgba(208, 255, 198, .88), rgba(91, 190, 91, .82));
+    box-shadow: inset 0 0 0 3px rgba(48, 143, 59, .82), inset 0 0 20px rgba(255,255,255,.7), 0 0 18px rgba(133, 255, 126, .72), 0 8px 24px rgba(0, 47, 21, .5);
+}
+
+.editor-inventory-panel .store-tab {
+    border-color: rgba(222, 255, 216, .72);
+    background: linear-gradient(180deg, rgba(58, 158, 70, .8), rgba(39, 125, 53, .82));
+    text-shadow: 1px 2px 1px rgba(20, 75, 24, .75);
+}
+
+.editor-inventory-panel .store-tab.active {
+    border-color: #e3ffdc;
+    background: linear-gradient(180deg, #70d65e, #36ae4e);
+    box-shadow: 0 2px 0 rgba(244,255,239,.9), inset 0 2px 8px rgba(255,255,255,.28), 0 3px 8px rgba(23, 94, 31, .38);
+    text-shadow: 2px 3px 0 rgba(27, 94, 32, .9), 0 0 8px rgba(255,255,255,.7);
+}
+
+.editor-inventory-panel .store-catalog {
+    scrollbar-color: rgba(48, 145, 61, .8) rgba(233, 255, 228, .62);
+}
+
+.editor-inventory-panel .store-item {
+    border-color: rgba(232, 255, 226, .98);
+    background: linear-gradient(145deg, rgba(104, 196, 82, .9), rgba(55, 144, 64, .82));
+    box-shadow: inset 0 0 8px rgba(255,255,255,.24), 0 2px 5px rgba(25, 82, 32, .25);
+}
+
+.tank-store-panel:not(.editor-inventory-panel) #storeFish .store-item-locked {
+    opacity: .82;
+    cursor: not-allowed;
+}
+
+.tank-store-panel:not(.editor-inventory-panel) #storeFish .store-item-locked:hover {
+    transform: none;
+}
+
+.tank-store-panel #storeFish .locked-fish-silhouette {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: var(--locked-fish-color, #aab7bf);
+    -webkit-mask: var(--locked-fish-image) left -12% / cover no-repeat;
+    mask: var(--locked-fish-image) left -12% / cover no-repeat;
+    transform-origin: left center;
+    transform: scale(1.8);
+}
+
+.store-item-lock-group {
+    display: flex;
+    flex: 0 0 clamp(42px, 5vw, 58px);
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.store-item-lock-level {
+    color: #fff3a4;
+    font: 700 10px/1.2 "Neuropolx", sans-serif;
+    text-shadow: 0 2px 3px rgba(20, 32, 54, .8);
+}
+
+.store-item-lock-icon {
+    display: grid;
+    width: clamp(42px, 5vw, 58px);
+    height: clamp(42px, 5vw, 58px);
+    place-items: center;
+    color: #fff3a4;
+    filter: drop-shadow(0 2px 3px rgba(20, 32, 54, .65));
+}
+
+.store-item-lock-icon svg {
+    display: block;
+    width: 68%;
+    height: 68%;
+    fill: currentColor;
+}
+
+.editor-inventory-panel[hidden],
+.editor-inventory-backdrop[hidden] {
+    display: none;
+}
+
+.editor-inventory-heading[hidden] {
+    display: none;
+}
+
+.editor-inventory-panel.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+}
+
+.editor-inventory-tabs {
+    position: relative;
+    height: 68px;
+    min-height: 68px;
+    margin: 0 0 12px;
+    overflow: visible;
+}
+
+.editor-inventory-tabs[hidden] {
+    display: none;
+}
+
+.editor-inventory-tabs .store-tab.active {
+    font-size: clamp(20px, 2.5vw, 32px);
+}
+
+.tank-store-panel[hidden],
+.tank-store-backdrop[hidden],
+.store-catalog[hidden] {
+    display: none;
+}
+
+.tank-store-panel.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+}
+
+.store-tabs {
+    position: relative;
+    z-index: 1;
+    height: 58px;
+    min-height: 58px;
+    margin: 10px 0 14px;
+    overflow: hidden;
+}
+
+.store-tab {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 30%;
+    height: 44px;
+    overflow: hidden;
+    border: 2px solid rgba(224, 253, 255, .55);
+    border-radius: 12px;
+    color: rgba(240, 254, 255, .84);
+    background: linear-gradient(180deg, rgba(28, 160, 209, .74), rgba(35, 134, 195, .72));
+    box-shadow: inset 0 1px 5px rgba(255,255,255,.3);
+    font-family: "Aquino", "Neuropolx", sans-serif;
+    font-size: clamp(12px, 1.25vw, 17px);
+    font-weight: 900;
+    line-height: 1;
+    text-shadow: 1px 2px 1px rgba(0, 59, 91, .75);
+    text-transform: uppercase;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: left .55s cubic-bezier(.2,.8,.2,1), width .55s cubic-bezier(.2,.8,.2,1), height .4s ease, filter .25s ease, background .3s ease;
+}
+
+.store-tab[data-position="left"] {
+    left: 0;
+    width: 28%;
+}
+
+.store-tab[data-position="right"] {
+    left: 72%;
+    width: 28%;
+}
+
+.store-tab[data-position="center"] {
+    left: 25%;
+    z-index: 2;
+    width: 50%;
+    height: 48px;
+}
+
+.store-tab:hover {
+    filter: brightness(1.12);
+}
+
+.store-tab.active {
+    border-color: #d9fbff;
+    color: #fff;
+    background: linear-gradient(180deg, #00a9df, #43c8ee);
+    box-shadow: 0 2px 0 rgba(255,255,255,.9), inset 0 2px 8px rgba(255,255,255,.28), 0 3px 8px rgba(0, 69, 101, .3);
+    font-size: clamp(20px, 2.5vw, 32px);
+    text-shadow: 2px 3px 0 rgba(0, 65, 91, .9), 0 0 8px rgba(255,255,255,.7);
+}
+
+.tank-store-panel:not(.editor-inventory-panel) .store-tab {
+    font-size: clamp(17px, 1.5vw, 24px);
+}
+
+.tank-store-panel:not(.editor-inventory-panel) .store-tab.active {
+    height: 52px;
+    font-size: clamp(25px, 2.2vw, 36px);
+}
+
+.store-catalog {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    padding: 0 3px 4px;
+    scrollbar-color: rgba(22, 151, 198, .72) rgba(229, 255, 255, .45);
+    scrollbar-width: thin;
+}
+
+.store-items {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0 4px 8px;
+}
+
+.store-item {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 4px solid rgba(227, 253, 255, .96);
+    border-radius: 19px;
+    background: linear-gradient(145deg, rgba(0, 154, 206, .84), rgba(24, 120, 194, .76));
+    box-shadow: inset 0 0 8px rgba(255,255,255,.2), 0 2px 5px rgba(0, 53, 82, .2);
+    transition: transform 0.2s ease;
+}
+
+.store-item:hover {
+    transform: scale(1.05);
+}
+
+.tank-store-panel .store-items {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+.tank-store-panel .store-item {
+    display: flex;
+    width: 100%;
+    height: auto;
+    min-height: 112px;
+    align-items: center;
+    gap: 12px;
+    overflow: hidden;
+    padding: 7px;
+    border: 6px solid rgba(255,255,255,.96);
+    border-radius: 25px;
+    aspect-ratio: auto;
+    background: linear-gradient(145deg, #43d0f2, #35bfe7);
+    cursor: pointer;
+}
+
+.inventory-drag-indicator {
+    display: flex;
+    flex: 0 0 12px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    pointer-events: none;
+}
+
+.inventory-drag-indicator i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.92);
+    box-shadow: 0 1px 2px rgba(12, 59, 82, .7);
+}
+
+.fish-drag-preview {
+    display: block;
+    width: clamp(150px, 18vw, 220px);
+    height: auto;
+    transform-origin: center;
+    transition: transform .25s ease-out;
+    will-change: transform;
+}
+
+.fish-drag-preview img,
+.fish-drag-preview canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    transform-origin: center;
+    animation: fish-drag-wiggle .4s ease-in-out infinite;
+}
+
+@keyframes fish-drag-wiggle {
+    0%, 100% {
+        transform: rotate(0);
+    }
+
+    25% {
+        transform: rotate(-7deg);
+    }
+
+    75% {
+        transform: rotate(7deg);
+    }
+}
+
+.tank-store-panel .store-item-image {
+    width: clamp(64px, 8vw, 108px);
+    height: 88px;
+    flex: 0 0 clamp(64px, 8vw, 108px);
+    overflow: hidden;
+    border-right: 3px solid rgba(255,255,255,.92);
+    padding-right: 8px;
+}
+
+.tank-store-panel .store-item-image.is-loading {
+    background: url("../img/loading.gif") center / 36px 36px no-repeat;
+}
+
+.tank-store-panel .store-item-image > img {
+    opacity: 1;
+    transition: opacity .16s ease;
+}
+
+.tank-store-panel .store-item-image.is-loading > img {
+    opacity: 0;
+}
+
+.tank-store-panel .fish-preview,
+.tank-store-panel .item-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.tank-store-panel .fish-preview {
+object-fit: cover;
+    object-position: left -12%;
+    transform-origin: left center;
+    transform: scale(1.8);
+}
+
+.store-item-details {
+    display: flex;
+    min-width: 0;
+    min-height: 82px;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.store-product-name {
+    min-width: 0;
+    flex: 1;
+    margin: 0;
+    color: #fff;
+    font-family: Neuropolx, "Aquino", sans-serif;
+    font-size: clamp(15px, 1.8vw, 25px);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    text-align: center;
+    text-shadow: 1px 2px 2px rgba(12, 59, 82, .75);
+}
+
+.store-product {
+    position: relative;
+    display: block;
+    width: 66%;
+    height: 54%;
+}
+
+.store-price {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    width: clamp(70px, 7.5vw, 94px);
+    height: clamp(70px, 7.5vw, 94px);
+    flex: 0 0 clamp(70px, 7.5vw, 94px);
+    place-items: center;
+    color: #fff;
+}
+
+.store-price img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.store-price-value {
+    z-index: 1;
+    color: transparent;
+    background: var(--text-gradient);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-family: "Hydration", sans-serif;
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1;
+    filter: drop-shadow(2px 3px 1px #3a2d34) drop-shadow(-1px -1px 1px #2e2630);
+}
+
+.tank-store-panel:not(.editor-inventory-panel) .store-product-name {
+    font-size: clamp(17px, 1.7vw, 26px);
+}
+
+.tank-store-panel:not(.editor-inventory-panel) .store-price-value {
+    font-size: clamp(27px, 2.8vw, 38px);
+}
+
+.store-price img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#editorInventoryPanel .store-item-details {
+    justify-content: center;
+}
+
+.inventory-fish-count {
+    flex: 0 0 auto;
+    color: #fff;
+    font-family: Neuropolx, "Aquino", sans-serif;
+    font-size: clamp(13px, 1.4vw, 19px);
+    text-shadow: 1px 2px 2px rgba(12, 59, 82, .75);
+}
+
+.editor-toolbar {
+    position: absolute;
+    z-index: 24;
+    inset: 0 auto auto 0;
+    display: flex;
+    width: 13.5%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 10px 12px;
+    border: 4px solid rgba(255, 225, 71, .95);
+    border-left: 0;
+    border-radius: 0 90px 90px 0;
+    background: rgba(255, 198, 24, .94);
+    box-shadow: 0 8px 28px rgba(160, 120, 15, .18), inset 0 6px 0 rgba(255, 239, 128, .7), inset 0 -7px 0 rgba(204, 146, 0, .3), inset -6px 0 0 rgba(204, 146, 0, .24), inset 0 0 30px rgba(255,255,255,.15);
+    opacity: 0;
+    transform: translateX(-102%);
+    transition: opacity .35s ease, transform .65s cubic-bezier(.22, 1, .36, 1), top .4s ease, height .4s ease, padding .4s ease;
+}
+
+.editor-toolbar[hidden] {
+    display: none;
+}
+
+.editor-toolbar.is-visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.aquarium-page.editor-mode[data-editor-layer-type="sand"] .editor-toolbar.is-grid-covered-menu-hidden {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    pointer-events: none;
+    transform: translateX(calc(-100% + 76px));
+}
+
+.aquarium-page.editor-mode[data-editor-layer-type="sand"] .editor-toolbar.is-grid-covered-menu-hidden .editor-layer-list {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.aquarium-page.editor-mode[data-editor-layer-type="sand"] .editor-toolbar.is-grid-covered-menu-hidden .editor-close-button {
+    top: 5px;
+    bottom: auto;
+    right: 7px;
+    left: auto;
+    pointer-events: auto;
+}
+
+.editor-toolbar.is-object-dragging {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-102%);
+}
+
+.editor-toolbar.is-object-dragging.is-object-drop-target {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0) translateY(-50%);
+}
+
+.editor-toolbar.is-fish-drop-target,
+.editor-toolbar.is-object-drop-target {
+    top: 50%;
+    height: min(58vh, 480px);
+    padding-block: 12px;
+    transform: translateX(0) translateY(-50%);
+    filter: brightness(1.12);
+    box-shadow: 0 8px 28px rgba(160, 120, 15, .26), inset 0 6px 0 rgba(255, 239, 128, .7), inset 0 -7px 0 rgba(204, 146, 0, .3), inset -6px 0 0 rgba(204, 146, 0, .24), inset 0 0 30px rgba(255,255,255,.15), 0 0 24px rgba(255, 245, 139, .9);
+}
+
+.editor-return-prompt {
+    position: absolute;
+    inset: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .18s ease, visibility 0s linear .18s;
+}
+
+.editor-toolbar.is-fish-drop-target .editor-return-prompt,
+.editor-toolbar.is-object-drop-target .editor-return-prompt {
+    color: #fff;
+    font-family: "Ipanema", "Neuropolx", sans-serif;
+    font-size: clamp(30px, 4vw, 56px);
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    text-shadow: 1px 3px 2px rgba(76, 62, 16, .6);
+    writing-mode: vertical-rl;
+    transition: opacity .18s ease .4s, visibility 0s linear .4s;
+    opacity: 1;
+    visibility: visible;
+    transform: rotate(180deg);
+}
+
+.editor-layer-list {
+    display: flex;
+    width: 100%;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(6px, .75vh, 12px);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .18s ease .4s, flex-basis .4s ease, visibility 0s linear .4s;
+}
+
+.editor-toolbar.is-fish-drop-target .editor-layer-list,
+.editor-toolbar.is-object-drop-target .editor-layer-list {
+    flex: 0 0 0;
+    gap: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .18s ease, flex-basis .4s ease, visibility 0s linear .18s;
+}
+
+.editor-close-button {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .18s ease .4s, visibility 0s linear .4s, transform .18s ease, filter .18s ease;
+}
+
+.editor-toolbar.is-fish-drop-target .editor-close-button,
+.editor-toolbar.is-object-drop-target .editor-close-button {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .18s ease, visibility 0s linear .18s, transform .18s ease, filter .18s ease;
+}
+
+.editor-layer-menu {
+    position: absolute;
+    z-index: 35;
+    top: 50%;
+    right: 0;
+    display: flex;
+    width: clamp(58px, 6.5vw, 84px);
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(3px, .55vh, 8px);
+    padding: 12px 7px;
+    border: 4px solid rgba(255, 225, 71, .95);
+    border-right: 0;
+    border-radius: 90px 0 0 90px;
+    background: rgba(255, 198, 24, .94);
+    box-shadow: 0 8px 28px rgba(160, 120, 15, .18), inset 0 6px 0 rgba(255, 239, 128, .7), inset 0 -7px 0 rgba(204, 146, 0, .3), inset 6px 0 0 rgba(204, 146, 0, .24), inset 0 0 30px rgba(255,255,255,.15);
+    opacity: 0;
+    transform: translate(120%, -50%);
+    transition: opacity .35s ease, transform .65s cubic-bezier(.22, 1, .36, 1);
+}
+
+.editor-layer-menu[hidden] {
+    display: none;
+}
+
+.editor-layer-menu.is-visible {
+    opacity: 1;
+    transform: translate(0, -50%);
+}
+
+.aquarium-page.editor-inventory-open .editor-layer-menu {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(120%, -50%);
+}
+
+.editor-layer-option {
+    display: grid;
+    width: min(100%, 68px);
+    aspect-ratio: 1;
+    flex: 0 0 auto;
+    place-items: center;
+    padding: 7%;
+    border: 3px solid transparent;
+    border-radius: 24%;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(130, 83, 0, .2);
+    cursor: pointer;
+    transition: border-color .16s ease, transform .16s ease, filter .16s ease;
+}
+
+.editor-layer-option img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.editor-layer-option:hover {
+    filter: brightness(1.06);
+    transform: scale(1.06);
+}
+
+.editor-layer-option.is-selected {
+    border-color: #111;
+    background: #126184;
+    transform: scale(1.08);
+}
+
+.editor-layer-option:focus-visible {
+    outline: 3px solid #126184;
+    outline-offset: 2px;
+}
+
+.editor-fish-layer-option {
+    background: #80cde4;
+}
+
+.editor-item-slot {
+    display: grid;
+    width: min(86%, clamp(48px, 5vw, 92px));
+    aspect-ratio: 1;
+    flex: 0 0 auto;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 24%;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(130, 83, 0, .12);
+}
+
+.editor-item-slot:disabled {
+    opacity: 1;
+}
+
+.editor-item-slot.inventoryGrabbable {
+    cursor: grab;
+}
+
+.editor-item-slot.inventoryGrabbable:active {
+    cursor: grabbing;
+}
+
+.editor-item-slot img {
+    width: 90%;
+    height: 90%;
+    object-fit: cover;
+    object-position: left -12%;
+    transform: scale(1.8);
+    transform-origin: left center;
+    pointer-events: none;
+}
+
+.editor-item-slot.is-object-slot img {
+    object-fit: contain;
+    object-position: center;
+    transform: scale(1.15);
+}
+
+.editor-item-slot.is-depleted img {
+    filter: grayscale(1);
+    opacity: .4;
+}
+
+.editor-layer-more {
+    display: grid;
+    width: min(86%, clamp(48px, 5vw, 92px));
+    aspect-ratio: 1;
+    flex: 0 0 auto;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 24%;
+    background: #fff;
+    cursor: pointer;
+}
+
+.editor-layer-more img {
+    width: 90%;
+    height: 90%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.editor-close-button {
+    position: absolute;
+    top: 5px;
+    left: 7px;
+    display: grid;
+    width: 65px;
+    height: 65px;
+    aspect-ratio: 1;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    color: #fff5fb;
+    cursor: pointer;
+    transition: opacity .18s ease .4s, visibility 0s linear .4s, transform .18s ease, filter .18s ease;
+}
+
+    .editor-close-button img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .editor-close-button:hover {
+        transform: scale(1.08);
+        filter: brightness(1.08);
+    }
+
+.editor-foreground-label {
+    position: absolute;
+    z-index: 12;
+    bottom: 2%;
+    left: 13.5%;
+    display: flex;
+    align-items: baseline;
+    gap: .08em;
+    color: transparent;
+    font-family: "Aquino", "Neuropolx", sans-serif;
+    font-size: clamp(30px, 5.2vw, 72px);
+    font-weight: 900;
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(3px 5px 1px rgba(0, 0, 0, .8));
+    transform: translateY(10px);
+    transition: opacity .45s ease, transform .45s ease;
+    visibility: hidden;
+}
+
+.editor-foreground-label span {
+    display: inline-block;
+    color: transparent;
+    background: var(--text-gradient);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1px #111;
+    paint-order: stroke fill;
+}
+
+.editor-foreground-label b {
+    display: inline-block;
+    color: transparent;
+    background: var(--text-gradient);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1px #111;
+    paint-order: stroke fill;
+    font-family: "Hydration", sans-serif;
+    font-size: 1.45em;
+    font-weight: 900;
+    line-height: .8;
+}
+
+.aquarium-page.editor-mode .aquarium-scene::before {
+    opacity: 0.5;
+}
+
+.aquarium-page.editor-mode:not([data-editor-layer-type="fish"]) .aquarium-scene::after {
+    background: rgba(0, 0, 0, .72);
+}
+
+.aquarium-page.editor-mode .aquarium-bubbles {
+    opacity: 0;
+}
+
+.aquarium-page #fishContainer {
+    opacity: 1;
+    transition: opacity .4s ease, visibility 0s;
+}
+
+.aquarium-page.editor-mode #fishContainer {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity .4s ease;
+    visibility: visible;
+}
+
+.aquarium-page.editor-mode:not([data-editor-layer-type="fish"]) #fishContainer {
+    pointer-events: none;
+}
+
+.aquarium-page.editor-mode .aquariumFish:not(.is-dragging) {
+    transition: opacity .2s ease;
+}
+
+.aquarium-page.editor-mode:not([data-editor-layer-type="fish"]) .aquariumFish.is-loaded:not(.is-dragging) {
+    opacity: .1;
+}
+
+.aquarium-page.editor-mode .task-tab,
+.aquarium-page.aquarium-hide-mode .task-tab,
+.aquarium-page.aquarium-feeding-mode .task-tab,
+.aquarium-page.is-fish-focused .task-tab {
+    opacity: 0;
+    transform: translateX(-110%);
+}
+
+.aquarium-page.editor-mode .task-tab {
+    transform: translateX(-145%);
+}
+
+.aquarium-page.editor-mode .menu-buttons,
+.aquarium-page.aquarium-hide-mode .menu-buttons,
+.aquarium-page.aquarium-feeding-mode .menu-buttons,
+.aquarium-page.is-fish-focused .menu-buttons,
+.aquarium-page:not(.aquarium-ready) .menu-buttons {
+    transform: translateX(calc(-13.5vw + 8px));
+}
+
+.aquarium-page.editor-mode .menu-buttons {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(calc(-100% - 13.5vw - 24px));
+}
+
+.aquarium-page.editor-mode #journalButton,
+.aquarium-page.aquarium-hide-mode #journalButton,
+.aquarium-page.aquarium-feeding-mode #journalButton,
+.aquarium-page.is-fish-focused #journalButton {
+    pointer-events: none;
+    transform: translate(-50%, calc(100% + 80px));
+}
+
+.aquarium-page.editor-mode #storeCoinDiv,
+.aquarium-page.aquarium-hide-mode #storeCoinDiv,
+.aquarium-page.aquarium-feeding-mode #storeCoinDiv,
+.aquarium-page.is-fish-focused #storeCoinDiv {
+    pointer-events: none;
+    transform: translateX(calc(100% + 4vw));
+}
+
+.aquarium-page .help-button {
+    transition: opacity .4s ease;
+}
+
+.aquarium-page #storeCoinDiv {
+    transition: transform .65s cubic-bezier(.22, 1, .36, 1);
+}
+
+.aquarium-page .menu-buttons {
+    transition: transform .75s cubic-bezier(.22, 1, .36, 1), opacity .4s ease;
+}
+
+.aquarium-page.editor-mode .editor-foreground-label {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+}
+
+.aquarium-page #journalButton {
+    transition: opacity .4s ease, transform .65s cubic-bezier(.22, 1, .36, 1);
+}
+
+.aquarium-hide-button {
+    position: absolute;
+    z-index: 11;
+    right: 2%;
+    bottom: clamp(16px, 30vh, 310px);
+    transition: transform .65s cubic-bezier(.22, 1, .36, 1), filter .25s ease, visibility 0s;
+}
+
+.aquarium-page.editor-mode .aquarium-hide-button,
+.aquarium-page.aquarium-hide-mode .aquarium-hide-button,
+.aquarium-page.aquarium-feeding-mode .aquarium-hide-button,
+.aquarium-page.is-fish-focused .aquarium-hide-button {
+    pointer-events: none;
+    transform: translateX(calc(100% + 4vw));
+    transition: transform .65s cubic-bezier(.22, 1, .36, 1), filter .25s ease, visibility 0s linear .65s;
+    visibility: hidden;
+}
+
+.aquarium-page.editor-mode:not(.aquarium-hide-mode) .aquarium-hide-button {
+    z-index: 46;
+    top: calc(max(12px, 2.5vh) + clamp(52px, 5vw, 68px) + 10px);
+    right: max(6px, 1vw);
+    bottom: auto;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    visibility: visible;
+}
+
+.aquarium-page.editor-isolate-layer .sand-object-grid:not(.is-isolation-visible),
+.aquarium-page.editor-isolate-layer #sand,
+.aquarium-page.editor-isolate-layer #sand-layer,
+.aquarium-page.editor-isolate-layer #sand2,
+.aquarium-page.editor-isolate-layer #fishContainer {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.aquarium-page.editor-isolate-layer .sand-object-grid.is-isolation-visible,
+.aquarium-page.editor-isolate-layer #sand.is-isolation-visible,
+.aquarium-page.editor-isolate-layer #sand-layer.is-isolation-visible,
+.aquarium-page.editor-isolate-layer #sand2.is-isolation-visible,
+.aquarium-page.editor-isolate-layer #fishContainer.is-isolation-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+html.reduced-motion .aquarium-page .aquarium-hide-button {
+    transition: none;
+}
+
+.hide-mode-clock {
+    position: absolute;
+    z-index: 5;
+    top: clamp(24px, 4vh, 48px);
+    left: clamp(20px, 4vw, 48px);
+    display: grid;
+    gap: 7px;
+    justify-items: center;
+    color: #fff;
+    opacity: 0;
+    pointer-events: none;
+    text-align: center;
+    transform: translateY(32px);
+    transition: opacity .5s ease, transform .7s cubic-bezier(.16, 1, .3, 1), visibility 0s linear .7s;
+    visibility: hidden;
+}
+
+.hide-mode-clock time {
+    font-family: "Hydration", "Neuropolx", sans-serif;
+    font-size: clamp(25px, 4vw, 40px);
+    line-height: 1;
+    text-shadow: 0 2px 5px rgba(0, 27, 44, .8);
+}
+
+.hide-mode-clock span {
+    color: #fff;
+    font-family: "Neuropolx", sans-serif;
+    font-size: clamp(10px, 1.2vw, 14px);
+    text-shadow: 0 1px 4px rgba(0, 27, 44, .9);
+}
+
+.hide-mode-clock .hide-mode-clock-period {
+    font-family: "Neuropolx", sans-serif;
+}
+
+.aquarium-page.aquarium-hide-mode .hide-mode-clock {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity .5s ease, transform .7s cubic-bezier(.16, 1, .3, 1), visibility 0s;
+    visibility: visible;
+}
+
+.aquarium-page.android-version .hide-mode-clock {
+    display: none;
+}
+
+.aquarium-page.aquarium-hide-mode .task-tab,
+.aquarium-page.aquarium-feeding-mode .task-tab,
+.aquarium-page.aquarium-hide-mode #storeCoinDiv,
+.aquarium-page.aquarium-feeding-mode #storeCoinDiv,
+.aquarium-page.aquarium-hide-mode .menu-buttons,
+.aquarium-page.aquarium-feeding-mode .menu-buttons,
+.aquarium-page.aquarium-hide-mode .help-button,
+.aquarium-page.aquarium-hide-mode .aquarium-hide-button,
+.aquarium-page.aquarium-feeding-mode .aquarium-hide-button,
+.aquarium-page.aquarium-hide-mode #journalButton,
+.aquarium-page.aquarium-feeding-mode #journalButton,
+.aquarium-page.is-fish-focused .task-tab,
+.aquarium-page.is-fish-focused #storeCoinDiv,
+.aquarium-page.is-fish-focused .menu-buttons,
+.aquarium-page.is-fish-focused .aquarium-hide-button,
+.aquarium-page.is-fish-focused #journalButton {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.aquarium-page.aquarium-hide-mode .task-tab,
+.aquarium-page.is-fish-focused .task-tab,
+.aquarium-page.aquarium-feeding-mode .task-tab,
+.aquarium-page.aquarium-hide-mode .menu-buttons,
+.aquarium-page.aquarium-feeding-mode .menu-buttons,
+.aquarium-page.is-fish-focused .menu-buttons {
+    transition: transform .75s cubic-bezier(.22, 1, .36, 1), opacity .45s ease, visibility 0s linear .75s;
+}
+
+.aquarium-page.aquarium-hide-mode #storeCoinDiv,
+.aquarium-page.is-fish-focused #storeCoinDiv,
+.aquarium-page.aquarium-feeding-mode #storeCoinDiv,
+.aquarium-page.aquarium-hide-mode #journalButton,
+.aquarium-page.aquarium-feeding-mode #journalButton,
+.aquarium-page.is-fish-focused #journalButton {
+    transition: transform .65s cubic-bezier(.22, 1, .36, 1), opacity .4s ease, visibility 0s linear .65s;
+}
+
+.aquarium-hide-exit {
+    position: absolute;
+    z-index: 30;
+    bottom: 16px;
+    left: 16px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .35s ease, visibility .35s ease;
+}
+
+.aquarium-page .aquarium-hide-exit[hidden] {
+    display: none;
+}
+
+.aquarium-page.aquarium-hide-mode .aquarium-hide-exit {
+    opacity: 1;
+    visibility: visible;
+}
+
+.aquarium-page.aquarium-feeding-mode .aquarium-hide-exit {
+    top: 16px;
+    right: auto;
+    bottom: auto;
+    left: 16px;
+    z-index: 33;
+    width: 52px;
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+}
+
+.aquarium-page.aquarium-feeding-mode .aquarium-hide-exit .aquarium-icon-frame {
+    width: 46px;
+    height: 46px;
+}
+
+.aquarium-page.aquarium-feeding-mode .aquarium-hide-exit .aquarium-menu-label {
+    display: none;
+}
+
+.feeding-controls {
+    --feeding-bag-size: clamp(150px, min(34vw, 42vh), 430px);
+    --feeding-picker-gap: 12px;
+    --feeding-controls-visible: clamp(110px, min(23vw, 32vh), 290px);
+    position: fixed;
+    z-index: 32;
+    bottom: 0;
+    left: 8px;
+    display: flex;
+    min-width: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    transform: translateY(115%);
+    transition: transform .6s cubic-bezier(.22, 1, .36, 1);
+}
+
+.feeding-controls[hidden] {
+    display: none;
+}
+
+.feeding-controls.is-visible {
+    transform: translateY(calc(100% - var(--feeding-controls-visible)));
+}
+
+.feeding-bag-button {
+    display: block;
+    width: var(--feeding-bag-size);
+    height: var(--feeding-bag-size);
+    flex: 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    filter: drop-shadow(0 5px 7px rgba(0, 20, 35, .48));
+    transition: transform .2s ease, filter .2s ease;
+}
+
+.feeding-bag-button:hover {
+    filter: brightness(1.12);
+    transform: translateY(-4px) scale(1.04);
+}
+
+.feeding-bag-button img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.feeding-bag-button:focus-visible,
+.aquarium-page.aquarium-feeding-mode .aquarium-hide-exit:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.feeding-pellet-picker {
+    position: absolute;
+    top: auto;
+    bottom: calc(100% - 90px);
+    left: calc(var(--feeding-bag-size) + var(--feeding-picker-gap));
+    display: grid;
+    width: min(250px, calc(100vw - var(--feeding-bag-size) - var(--feeding-picker-gap) - 16px));
+    min-width: 0;
+    gap: 8px;
+    padding: 10px;
+    border: 2px solid rgba(201, 248, 255, .86);
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(17, 119, 158, .97), rgba(6, 55, 91, .98));
+    box-shadow: 0 8px 26px rgba(0, 17, 31, .48);
+}
+
+.feeding-pellet-picker[hidden] {
+    display: none;
+}
+
+.feeding-pellet-choice {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 10px;
+    border: 1px solid rgba(220, 250, 255, .38);
+    border-radius: 10px;
+    color: #fff;
+    background: rgba(255, 255, 255, .1);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.feeding-pellet-choice:hover:not(:disabled) {
+    background: rgba(255, 255, 255, .22);
+}
+
+.feeding-pellet-choice:disabled {
+    opacity: .48;
+    cursor: not-allowed;
+}
+
+.feeding-pellet-choice [data-pellet-count] {
+    margin-left: auto;
+    font-weight: 700;
+}
+
+.feeding-pellet-preview {
+    flex: 0 0 auto;
+    background: url("../img/pellet.png") center / contain no-repeat;
+}
+
+.feeding-pellet-preview.small {
+    width: 12px;
+    height: 12px;
+}
+
+.feeding-pellet-preview.large {
+    width: 20px;
+    height: 20px;
+}
+
+.feeding-status {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    width: max-content;
+    max-width: min(82vw, 420px);
+    padding: 7px 12px;
+    border: 1px solid rgba(216, 248, 255, .55);
+    border-radius: 12px;
+    color: #fff;
+    background: rgba(0, 43, 69, .82);
+    box-shadow: 0 3px 12px rgba(0, 15, 29, .3);
+    font-size: 13px;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+    pointer-events: none;
+}
+
+.feeding-status:empty {
+    display: none;
+}
+
+.held-pellet-preview {
+    position: fixed;
+    z-index: 31;
+    background: url("../img/pellet.png") center / contain no-repeat;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+}
+
+.held-pellet-preview[hidden] {
+    display: none;
+}
+
+.held-pellet-preview.small {
+    width: 10px;
+    height: 10px;
+}
+
+.held-pellet-preview.large {
+    width: 18px;
+    height: 18px;
+}
+
+.aquarium-page.aquarium-feeding-mode #fishContainer {
+    cursor: crosshair;
+}
+
+html.reduced-motion .feeding-controls,
+html.reduced-motion .feeding-bag-button,
+html.reduced-motion .fish-food-pellet,
+html.reduced-motion .fish-love-heart {
+    transition: none;
+    animation: none;
+}
+
+@media (max-width: 560px) {
+    .feeding-controls {
+        --feeding-picker-gap: 8px;
+        gap: 8px;
+    }
+
+    .aquarium-fish-info.is-music-panel {
+        width: min(420px, 62vw);
+        padding: 28px 18px;
+    }
+
+    .aquarium-page.editor-mode .aquarium-hide-button {
+        display: none;
+    }
+
+    .editor-toolbar {
+        width: clamp(76px, 20vw, 112px);
+        padding: clamp(10px, 2vh, 18px) 8px clamp(8px, 1.5vh, 12px);
+    }
+
+    .editor-layer-list {
+        gap: clamp(3px, .7vh, 7px);
+    }
+
+    .editor-item-slot,
+    .editor-layer-more {
+        width: min(100%, clamp(40px, 7vh, 52px));
+    }
+
+}
+
+.fish-preview, .item-preview {
+    height: 90px;
+    width: 90px;
+}
+
+.store-item {
+    height: 150px;
+    width: 125px;
+}

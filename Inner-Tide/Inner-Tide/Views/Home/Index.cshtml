@@ -1,0 +1,442 @@
+﻿@using Inner_Tide.Models
+@using Inner_Tide.Services
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<User> UserManager
+
+@{
+    ViewData["Title"] = "Task Menu";
+    ViewData["PageStylesheets"] = new[] { "task-menu.css" };
+    ViewData["PageScripts"] = new[] { "task-menu.js" };
+
+    var accountId = ViewData["AccountId"] as string ?? "";
+    var coinCount = 0;
+    var dailyTaskRegenerationCount = ViewData["DailyTaskRegenerationCount"] as int? ?? 0;
+    var weeklyTaskRegenerationCount = ViewData["WeeklyTaskRegenerationCount"] as int? ?? 0;
+    var monthlyTaskRegenerationCount = ViewData["MonthlyTaskRegenerationCount"] as int? ?? 0;
+    var dailyLastFreeTaskRefreshAt = ViewData["DailyLastFreeTaskRefreshAt"] as string ?? "";
+    var weeklyLastFreeTaskRefreshAt = ViewData["WeeklyLastFreeTaskRefreshAt"] as string ?? "";
+    var monthlyLastFreeTaskRefreshAt = ViewData["MonthlyLastFreeTaskRefreshAt"] as string ?? "";
+    var userName = "Chris Concept";
+    var currentLevel = 1;
+    var currentXP = 0;
+    var experienceForNextLevel = 100;
+    var email = "";
+    var profileAvatarType = "";
+    var profileAvatarItemId = "";
+    var profileAvatarSprite = Url.Content("~/img/placeholder.webp");
+    var profileAvatarName = "Default profile image";
+    var ProfileAvatarColour = "#e9ffff";
+    var profileAvatarDarkColor = "#4c9bb9";
+    var accountSettingsMessage = TempData["AccountSettingsMessage"] as string;
+    var accountSettingsMessageType = TempData["AccountSettingsMessageType"] as string ?? "error";
+
+    if (User.Identity?.IsAuthenticated == true) {
+        var currentUser = await UserManager.GetUserAsync(User);
+
+        if (currentUser != null) {
+            coinCount = currentUser.CoinCount;
+            currentLevel = currentUser.AccountLevel;
+            currentXP = currentUser.CurrentXP;
+            experienceForNextLevel = currentUser.XPForNextLevel;
+            userName = currentUser.UserName ?? userName;
+            email = currentUser.Email ?? "";
+            profileAvatarType = currentUser.ProfileAvatarType ?? "";
+            profileAvatarItemId = currentUser.ProfileAvatarItemId ?? "";
+            profileAvatarSprite = currentUser.ProfileAvatarSprite ?? profileAvatarSprite;
+            profileAvatarName = currentUser.ProfileAvatarName ?? profileAvatarName;
+            if (currentUser.ProfileAvatarColour is { } savedColor
+                && ProfileAvatarColours.IsValidHexColor(savedColor)) {
+                ProfileAvatarColour = savedColor;
+                profileAvatarDarkColor = ProfileAvatarColours.Darken(savedColor);
+            }
+        }
+    } else {
+        coinCount = 0;
+
+    }
+}
+@{
+    var experienceProgress = currentLevel >= 99
+        ? 100
+        : Math.Clamp((int)Math.Round(currentXP * 100d / Math.Max(1, experienceForNextLevel)), 0, 100);
+    var experienceRemaining = Math.Max(0, experienceForNextLevel - currentXP);
+}
+
+<body class="task-menu-page" data-account-id="@accountId"
+      data-daily-regeneration-count="@dailyTaskRegenerationCount" data-daily-last-free-refresh-at="@dailyLastFreeTaskRefreshAt"
+      data-weekly-regeneration-count="@weeklyTaskRegenerationCount" data-weekly-last-free-refresh-at="@weeklyLastFreeTaskRefreshAt"
+      data-monthly-regeneration-count="@monthlyTaskRegenerationCount" data-monthly-last-free-refresh-at="@monthlyLastFreeTaskRefreshAt"
+      data-account-settings-message="@(accountSettingsMessage != null ? "true" : "false")">
+    <audio id="task-menu-music" src="/music/taskMenu.mp3" loop preload="auto"></audio>
+    <audio id="aquarium-list-music" src="/music/aquariumList.mp3" loop preload="auto"></audio>
+    <main class="game-shell">
+        <div class="task-regeneration-backdrop" id="regenerateTasksBackdrop" hidden></div>
+        <header class="player-card profile-collapsed">
+            <div class="profile-details" id="profile-details">
+                <div class="player-copy">
+                    <strong> @userName </strong>
+                    <small>@(currentLevel >= 99 ? "Max level reached" : $"{experienceRemaining} EXP needed to level up")</small>
+                </div>
+                <span class="player-current-xp">
+                    <span class="player-current-xp-value">@currentXP</span>
+                    <span class="player-current-xp-divider">/</span>
+                    <span class="player-current-xp-required">@(currentLevel >= 99 ? "MAX" : experienceForNextLevel.ToString())</span>
+                </span>
+                <div class="xp-track">
+                    <span class="xp-track-fill" style="width: @experienceProgress%"></span>
+                    <strong class="xp-track-level">LEVEL @currentLevel</strong>
+                </div>
+            </div>
+            <button class="avatar @(string.IsNullOrWhiteSpace(profileAvatarType) ? "" : "has-custom-image")" type="button"
+                    style="--profile-avatar-color: @ProfileAvatarColour; --profile-avatar-color-dark: @profileAvatarDarkColor;">
+                <img src="@profileAvatarSprite" alt="@(string.IsNullOrWhiteSpace(profileAvatarType) ? "" : $"Profile image: {profileAvatarName}")">
+                <span class="player-level" data-level="@currentLevel" style="--level-progress: @experienceProgress%">LEVEL @currentLevel</span>
+            </button>
+            <div class="coin-counter" id="coinCounterTask">
+                <img src="img/coin.png" alt="">
+                <span class="coin-total">
+                    <span id="coin-count"> @coinCount </span>
+                    <small>COINS</small>
+                </span>
+            </div>
+        </header>
+
+        <nav class="quick-tools">
+            <button class="round-button" id="settingsButton" type="button">
+                <img src="img/settings_icon.png" alt="">
+            </button>
+            <button class="round-button" type="button">
+                <a asp-controller="Users" asp-action="Logout"> <img src="img/logout_icon.png" alt=""> </a>
+            </button>
+            <button class="round-button" id="creditsButton" type="button">
+                <img src="img/credits_icon.png" alt="">
+            </button>
+        </nav>
+
+        <aside class="side-tab aquarium-tab">
+            <a asp-area="" asp-controller="Aquarium" asp-action="Index"> <span> Aquarium </span><b>›</b> </a>
+        </aside>
+
+        <h1 class="page-title" id="page-title"><span class="task-menu-version">1.0.20261130.0519</span> Task Menu</h1>
+
+        <h1 class="page-title" id="page-title">Task Menu</h1>
+        <section class="task-panel">
+            <div class="tabs">
+                <button class="tab" type="button" data-period="monthly"><span class="tab-label">Monthly</span></button>
+                <button class="tab active" type="button" data-period="daily"><span class="tab-label">Daily</span></button>
+                <button class="tab" type="button" data-period="weekly"><span class="tab-label">Weekly</span></button>
+            </div>
+            <div class="task-scroll-frame">
+                <div class="task-scroll is-loading" id="task-scroll">
+                    <img class="task-loading-indicator" id="taskLoadingIndicator" src="/img/loading.gif" alt="Loading tasks">
+                    <div class="task-list" id="task-list" data-complete-url="@Url.Action("CompleteTask", "Home")"></div>
+                </div>
+            </div>
+        </section>
+        <svg id="taskScrollScrollbar" class="task-scrollbar" viewBox="0 0 100 100"
+             preserveAspectRatio="none" aria-hidden="true">
+            <path class="task-scrollbar-hit-area" pathLength="1000"
+                  d="M 0 0 C 55 0 100 0 100 4 L 100 96 C 100 100 55 100 0 100" />
+            <path class="task-scrollbar-track" pathLength="1000"
+                  d="M 0 0 C 55 0 100 0 100 4 L 100 96 C 100 100 55 100 0 100" />
+            <path id="taskScrollScrollbarThumb" class="task-scrollbar-thumb" pathLength="1000"
+                  d="M 0 0 C 55 0 100 0 100 4 L 100 96 C 100 100 55 100 0 100" />
+        </svg>
+
+        <section class="options-panel" id="optionsPanel" inert hidden>
+            <button class="options-panel-close" id="optionsCloseButton" type="button">
+                <img src="img/close_icon.png" alt="Close">
+            </button>
+            <h2 id="optionsHeading">Options</h2>
+            @if (accountSettingsMessage != null) {
+                <p class="account-settings-message @accountSettingsMessageType">@accountSettingsMessage</p>
+            }
+            <details class="options-dropdown">
+                <summary>Graphic Settings</summary>
+                <div class="options-dropdown-content">
+                    <fieldset class="graphical-presentation">
+                        <legend>Graphical Presentation</legend>
+                        <label class="graphical-option">
+                            <input type="radio" name="graphicalPresentation" value="default">
+                            <span>Default</span>
+                        </label>
+                        <label class="graphical-option">
+                            <input type="radio" name="graphicalPresentation" value="advanced">
+                            <span>Advanced</span>
+                        </label>
+                    </fieldset>
+                    <fieldset class="graphical-presentation">
+                        <legend>Reduce Motion</legend>
+                        <label class="graphical-option">
+                            <input type="radio" name="reduceMotion" value="on">
+                            <span>On</span>
+                        </label>
+                        <label class="graphical-option">
+                            <input type="radio" name="reduceMotion" value="off">
+                            <span>Off</span>
+                        </label>
+                    </fieldset>
+                    <fieldset class="graphical-presentation mobile-letterboxed-setting">
+                        <legend>Letterboxed</legend>
+                        <label class="graphical-option">
+                            <input type="radio" name="letterboxed" value="on">
+                            <span>On</span>
+                        </label>
+                        <label class="graphical-option">
+                            <input type="radio" name="letterboxed" value="off">
+                            <span>Off</span>
+                        </label>
+                    </fieldset>
+                </div>
+            </details>
+            <details class="options-dropdown">
+                <summary>Sound Settings</summary>
+                <div class="options-dropdown-content">
+                    <fieldset class="audio-volume-setting">
+                        <legend>Music Volume</legend>
+                        <label class="audio-volume-control">
+                            <input id="musicVolume" type="range" min="0" max="100" step="1" value="50">
+                            <output id="musicVolumeValue" for="musicVolume">50%</output>
+                        </label>
+                    </fieldset>
+                    <fieldset class="audio-volume-setting">
+                        <legend>SFX Volume</legend>
+                        <label class="audio-volume-control">
+                            <input id="sfxVolume" type="range" min="0" max="100" step="1" value="50">
+                            <output id="sfxVolumeValue" for="sfxVolume">50%</output>
+                        </label>
+                    </fieldset>
+                </div>
+            </details>
+            <details class="account-settings">
+                <summary>Account Settings</summary>
+                <div class="account-avatar-setting">
+                    <span>Profile image</span>
+                    <button class="account-profile-avatar @(string.IsNullOrWhiteSpace(profileAvatarType) ? "" : "has-custom-image")"
+                            id="accountProfileAvatarPreview"
+                            type="button"
+                            aria-label="Choose profile image"
+                            data-avatar-type="@profileAvatarType"
+                            data-avatar-item-id="@profileAvatarItemId"
+                            data-avatar-name="@profileAvatarName"
+                            data-avatar-sprite="@profileAvatarSprite"
+                            data-avatar-color="@(string.IsNullOrWhiteSpace(profileAvatarType) ? "" : ProfileAvatarColour)"
+                            style="--profile-avatar-color: @ProfileAvatarColour; --profile-avatar-color-dark: @profileAvatarDarkColor;">
+                        <img src="@profileAvatarSprite" alt="">
+                    </button>
+                    <small>Click your image to choose an unlocked fish or object and a background color.</small>
+                </div>
+                <form asp-controller="Users" asp-action="UpdateAccountSettings" method="post">
+                    <label>
+                        <span>Username</span>
+                        <input type="text" name="NewUserName" autocomplete="username" value="@userName">
+                    </label>
+                    <label>
+                        <span>Email Address</span>
+                        <input type="email" name="NewEmail" autocomplete="email" value="@email">
+                    </label>
+                    <label>
+                        <span>Current Password (required to save)</span>
+                        <input type="password" name="CurrentPassword" autocomplete="current-password" required>
+                    </label>
+                    <button class="options-back" type="submit">Save Account Changes</button>
+                </form>
+            </details>
+            <details class="options-dropdown data-settings">
+                <summary>Data Settings</summary>
+                <div class="options-dropdown-content">
+                    <p>Download your saved data, clear your app progress while keeping your account, or permanently delete your account.</p>
+                    <a class="options-back data-export-button" asp-controller="Users" asp-action="ExportUserData">Download My Data</a>
+                    <form id="clearUserDataForm" asp-controller="Users" asp-action="ClearUserData" method="post">
+                        @Html.AntiForgeryToken()
+                        <p>Clears aquariums, owned fish and objects, quiz results, tasks, journals, coins, and progress. Your account and sign-in details will remain.</p>
+                        <label>
+                            <span>Current Password (required to clear data)</span>
+                            <input type="password" name="currentPassword" autocomplete="current-password" required>
+                        </label>
+                        <button class="options-back data-reset-button" type="submit">Clear My App Data and Start Over</button>
+                    </form>
+                    <form id="deleteUserDataForm" asp-controller="Users" asp-action="DeleteUserData" method="post">
+                        @Html.AntiForgeryToken()
+                        <label>
+                            <span>Current Password (required to delete)</span>
+                            <input type="password" name="currentPassword" autocomplete="current-password" required>
+                        </label>
+                        <button class="options-back data-delete-button" type="submit">Permanently Delete My Account and Data</button>
+                    </form>
+                </div>
+            </details>
+        </section>
+        <svg id="optionsPanelScrollbar" class="task-scrollbar options-scrollbar" viewBox="0 0 100 100"
+             preserveAspectRatio="none" aria-hidden="true">
+            <path class="task-scrollbar-hit-area"
+                  d="M 0 0 C 55 0 100 2 100 4 L 100 96 C 100 98 55 100 0 100" />
+            <path class="task-scrollbar-track"
+                  d="M 0 0 C 55 0 100 2 100 4 L 100 96 C 100 98 55 100 0 100" />
+            <path id="optionsPanelScrollbarThumb" class="task-scrollbar-thumb"
+                  d="M 0 0 C 55 0 100 2 100 4 L 100 96 C 100 98 55 100 0 100" />
+        </svg>
+        <dialog class="profile-avatar-dialog" id="profileAvatarDialog" aria-labelledby="profileAvatarHeading">
+            <form id="profileAvatarForm"
+                  asp-controller="Users"
+                  asp-action="UpdateProfileAvatar"
+                  data-options-url="@Url.Action("GetProfileAvatarOptions", "Users")"
+                  method="post">
+                @Html.AntiForgeryToken()
+                <header class="profile-avatar-dialog-header">
+                    <h2 id="profileAvatarHeading">Choose a profile image</h2>
+                    <button id="profileAvatarClose" type="button" aria-label="Close profile image picker">×</button>
+                </header>
+                <div class="profile-avatar-editor">
+                    <section class="profile-avatar-controls" aria-label="Profile image appearance">
+                        <div class="profile-avatar-dialog-preview" id="profileAvatarDialogPreview">
+                            <img id="profileAvatarDialogImage" src="@profileAvatarSprite" alt="">
+                        </div>
+                        <label class="profile-avatar-color-control" for="ProfileAvatarColour">
+                            Background color
+                            <input id="ProfileAvatarColour" type="color" value="@ProfileAvatarColour">
+                        </label>
+                        <p class="profile-avatar-dialog-hint">The second gradient color is darkened automatically.</p>
+                        <label class="profile-avatar-scale-control" for="ProfileAvatarScale">
+                            <span>Image size <output id="profileAvatarScaleValue" for="ProfileAvatarScale">100%</output></span>
+                            <input id="ProfileAvatarScale" type="range" min="50" max="150" step="5" value="100">
+                        </label>
+                    </section>
+                    <section class="profile-avatar-collection">
+                        <h3>Your collection</h3>
+                        <div class="profile-avatar-options" id="profileAvatarOptions" aria-label="Unlocked fish and objects"></div>
+                    </section>
+                </div>
+                <p class="profile-avatar-status" id="profileAvatarStatus" role="status" aria-live="polite"></p>
+                <footer class="profile-avatar-dialog-actions">
+                    <button class="options-back" id="profileAvatarSave" type="button">Save profile image</button>
+                </footer>
+            </form>
+        </dialog>
+
+        <section class="options-panel credits-panel" id="creditsPanel" inert hidden>
+            <button class="options-panel-close" id="creditsCloseButton" type="button">
+                <img src="img/close_icon.png" alt="Close">
+            </button>
+            <img class="credits-logo" src="img/Team_1.png" alt="Serene Stallions">
+            <ul class="credits-list">
+                <li><a href="https://github.com/A-Pinnell" target="_blank">A-Pinnell</a></li>
+                <li><a href="https://github.com/emmaSauve" target="_blank">emmaSauve</a></li>
+                <li><a href="https://github.com/johnstonMatthew" target="_blank">johnstonMatthew</a></li>
+            </ul>
+        </section>
+
+        <div class="elements-backdrop" id="elements-backdrop"></div>
+        <section class="elements-panel" id="elements-panel">
+            <div class="elements-actions">
+                <button class="element-action" type="button" id="regenerateTasksButton" data-regenerate-url="@Url.Action("RegenerateTasks", "Home")">
+                    <span class="element-action-icon element-icon"><img src="img/refresh_tasks.png" alt=""></span>
+                    <span>Refresh Tasks</span>
+                </button>
+                <a class="element-action task-quiz-link" asp-area="" asp-controller="Quiz" asp-action="Index" asp-route-from="task">
+                    <span class="element-action-icon element-icon"><img src="img/additional_quiz.png" alt=""></span>
+                    <span>Additional Quizzes</span>
+                </a>
+                <a class="element-action" asp-area="" asp-controller="Users" asp-action="MyInnerTide" asp-route-from="task">
+                    <span class="element-action-icon element-icon"><img src="img/task_stats.png" alt=""></span>
+                    <span>My Inner Tide</span>
+                </a>
+                <button class="element-action elements-list" type="button">
+                    <span class="element-action-icon element-icon"><img src="img/aquarium_list.png" alt=""></span>
+                    <span>Aquarium List</span>
+                </button>
+            </div>
+            <form id="regenerateTasksForm" hidden>
+                @Html.AntiForgeryToken()
+            </form>
+
+            <div class="elements-status" data-percent="0">
+                <div class="status-tank">
+                    <div class="tank-water">
+                        <span class="wave wave-back"></span>
+                        <span class="wave wave-front"></span>
+                    </div>
+                    <span class="status-percent">0%</span>
+                    <span class="tank-stand"></span>
+                </div>
+                <div class="status-copy">
+                    <strong>Aquarium Status</strong>
+                    <em id="aquariumStatusMessage">A great start!</em>
+                </div>
+            </div>
+
+            <button class="elements-toggle side-tab elements-tab" type="button">
+                <span>Elements</span><b>›</b>
+            </button>
+        </section>
+
+        <svg focusable="false" width="0" height="0">
+            <filter id="background-water-ripple" x="-15%" y="-15%" width="130%" height="130%">
+                <feTurbulence type="fractalNoise" baseFrequency=".004 .01" numOctaves="2" seed="4" result="water-noise">
+                    <animate attributeName="baseFrequency" values=".004 .01;.007 .014;.004 .01" dur="18s" repeatCount="indefinite" />
+                </feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="water-noise" scale="42" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+        </svg>
+        @await Html.PartialAsync("_DeveloperTools")
+        @await Html.PartialAsync("_HelpPopup")
+    </main>
+    <section class="aquarium-selector" id="aquariumSelector" hidden inert>
+        <button class="help-button aquarium-selector-help-button" type="button" aria-label="Open Tide Guide">
+            <img src="img/help_icon.png" alt="">
+        </button>
+        <aside class="aquarium-selector-rail">
+            <button class="aquarium-selector-close" id="aquariumSelectorClose" type="button" aria-label="Close aquarium list">
+                <img src="img/close_icon.png" alt="">
+            </button>
+            <div class="aquarium-selector-rail-title">
+                <span>SELECT</span>
+                <strong>TANKS</strong>
+            </div>
+            <nav class="aquarium-selector-numbers" id="aquariumSelectorNumbers" aria-label="Aquarium numbers"></nav>
+        </aside>
+        <header class="aquarium-selector-header">
+            <div>
+                <p class="aquarium-selector-eyebrow">@userName's collection</p>
+                <h2 class="aquarium-selector-title" id="aquariumSelectorTitle">
+                    <span id="aquariumSelectorTitleCreate" hidden></span><span class="aquarium-selector-title-prefix">Aquarium</span>
+                    <span class="aquarium-selector-title-number" id="aquariumSelectorTitleNumber">1</span>
+                </h2>
+            </div>
+        </header>
+        <div class="aquarium-selector-stage" id="aquariumSelectorStage"></div>
+        <footer class="aquarium-selector-footer">
+            <p class="aquarium-selector-hint" id="aquariumSelectorHint">Double tap any tank to enter that aquarium.</p>
+        </footer>
+        <div class="aquarium-unlock-popup" id="aquariumUnlockPopup" hidden>
+            <div class="aquarium-unlock-popup-card">
+                <p id="aquariumUnlockMessage"></p>
+                <button id="aquariumUnlockClose" type="button">Confirm</button>
+            </div>
+        </div>
+    </section>
+    <button class="help-button" id="taskMenuHelpButton" type="button" aria-label="Open Tide Guide">
+        <img src="img/help_icon.png" alt="">
+    </button>
+    <dialog class="task-regeneration-dialog" id="regenerateTasksDialog">
+        <div class="task-regeneration-coin-layer" id="regenerateTasksCoinLayer"></div>
+        <h2 id="regenerateTasksHeading">Refresh tasks</h2>
+        <p>Choose which task list to refresh. The coin amounts will refresh based on the selected period.</p>
+        <div class="task-regeneration-options">
+            <button type="button" class="task-regeneration-choice" data-regeneration-period="daily">
+                <span>Daily</span>
+                <span class="task-regeneration-choice-cost"><span data-regeneration-cost>0</span><img src="img/coin.png" alt=""></span>
+            </button>
+            <button type="button" class="task-regeneration-choice" data-regeneration-period="weekly">
+                <span>Weekly</span>
+                <span class="task-regeneration-choice-cost"><span data-regeneration-cost>0</span><img src="img/coin.png" alt=""></span>
+            </button>
+            <button type="button" class="task-regeneration-choice" data-regeneration-period="monthly">
+                <span>Monthly</span>
+                <span class="task-regeneration-choice-cost"><span data-regeneration-cost>0</span><img src="img/coin.png" alt=""></span>
+            </button>
+        </div>
+        <p id="regenerateTasksStatus" class="task-regeneration-status" hidden></p>
+        <button type="button" class="task-regeneration-cancel" id="regenerateTasksCancel">Cancel</button>
+    </dialog>
+</body>

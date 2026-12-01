@@ -1,0 +1,607 @@
+body.setup-quiz-page {
+    background: #071b36 url("../backgrounds/Login.png") center / cover no-repeat fixed;
+}
+
+body.setup-quiz-page .question-background {
+    background: url("../backgrounds/Login.png") center / cover no-repeat;
+}
+
+body.setup-quiz-page .question-action-form {
+    margin: 0;
+}
+
+.startup-video {
+    position: fixed;
+    z-index: 10000;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #000;
+    opacity: 1;
+    transition: opacity .45s ease;
+    pointer-events: none;
+}
+
+    .startup-video.is-finished {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .startup-video video {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        object-fit: cover;
+    }
+
+html::after {
+    position: fixed;
+    z-index: 2147483647;
+    inset: 0;
+    background: #000;
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s linear;
+}
+
+html {
+    --letterboxed-mode: 0;
+    --letterbox-scale: 1;
+}
+
+html.mobile-letterboxed {
+    --letterboxed-mode: 1;
+    background: #000;
+}
+
+html.mobile-letterboxed body.task-menu-page,
+html.mobile-letterboxed body.quiz-menu-page,
+html.mobile-letterboxed body.question-page,
+html.mobile-letterboxed body.aquarium-page {
+    background: #000;
+}
+
+html.mobile-letterboxed body.task-menu-page .game-shell,
+html.mobile-letterboxed body.quiz-menu-page .quiz-page,
+html.mobile-letterboxed body.question-page .question-screen,
+html.mobile-letterboxed body.aquarium-page > main {
+    position: fixed;
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    translate: -50% -50%;
+    width: 1920px;
+    height: 1080px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+}
+
+html.mobile-device:not(.mobile-letterboxed) body.task-menu-page .game-shell,
+html.mobile-device:not(.mobile-letterboxed) body.quiz-menu-page .quiz-page,
+html.mobile-device:not(.mobile-letterboxed) body.question-page .question-screen {
+    min-height: 0;
+}
+
+html.mobile-letterboxed body.aquarium-page #aquarium {
+    height: 100%;
+}
+
+html.mobile-letterboxed body.task-menu-page .game-shell,
+html.mobile-letterboxed body.quiz-menu-page .quiz-page,
+html.mobile-letterboxed body.question-page .question-screen,
+html.mobile-letterboxed body.aquarium-page > main {
+    scale: var(--letterbox-scale);
+}
+
+html.task-quiz-transition-exiting::after,
+html.task-quiz-transition-pending:has(body.quiz-menu-page)::after,
+html.task-quiz-transition-revealing:has(body.quiz-menu-page)::after {
+    display: block !important;
+    opacity: 1;
+    transition: opacity 1.1s ease;
+}
+
+html.task-quiz-transition-revealing:has(body.quiz-menu-page)::after {
+    opacity: 0;
+}
+
+html.page-assets-loading.task-quiz-transition-pending:has(body.quiz-menu-page)::after {
+    opacity: 1;
+    transition: none;
+}
+
+body.task-menu-page.task-quiz-transition-exiting .game-shell {
+    opacity: 0;
+    transform: translateY(-100vh);
+    transition: opacity 1.35s ease, transform 1.5s cubic-bezier(.45, 0, .75, .45);
+}
+
+html.page-assets-loading::before,
+html.page-assets-ready::before {
+    position: fixed;
+    z-index: 2147483646;
+    inset: 0;
+    background: #000;
+    content: "";
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity .35s ease;
+}
+
+html.page-assets-loading:has(body.aquarium-page)::before,
+html.page-assets-ready:has(body.aquarium-page)::before {
+    background: #0086B6;
+}
+
+html.page-assets-loading:has(body.journal-menu-page)::before,
+html.page-assets-ready:has(body.journal-menu-page)::before {
+    background: var(--journal-background);
+}
+
+html.page-assets-loading.aquarium-journal-transition-pending:has(body.journal-menu-page)::before,
+html.page-assets-loading.aquarium-journal-transition-pending:has(body.journal-menu-page)::after {
+    z-index: 2147483645;
+}
+
+html.page-assets-loading.journal-aquarium-transition-pending:has(body.aquarium-page)::before,
+html.page-assets-loading.journal-aquarium-transition-pending:has(body.aquarium-page)::after {
+    z-index: 2147483645;
+}
+
+html.page-assets-loading.journal-aquarium-transition-pending:has(body.aquarium-page)::before,
+html.page-assets-ready.journal-aquarium-transition-pending:has(body.aquarium-page)::before {
+    background: transparent;
+}
+
+html.page-assets-loading:has(body.journal-menu-page)::before,
+html.page-assets-loading:has(body.journal-menu-page)::after,
+html.page-assets-ready:has(body.journal-menu-page)::before {
+    display: none;
+}
+
+body.journal-menu-page #journalMain {
+    opacity: 0;
+    transition: opacity .85s ease;
+}
+
+body.journal-menu-page.journal-menu-revealed #journalMain {
+    animation: journal-menu-fade-in .8s cubic-bezier(.4, 0, .2, 1) both;
+}
+
+body.journal-menu-page.journal-return-from-create #journalMain,
+body.journal-menu-page.journal-return-from-create.journal-menu-revealed #journalMain {
+    opacity: 1;
+    transition: none;
+    animation: none;
+}
+
+@keyframes journal-menu-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+html.reduced-motion body.journal-menu-page #journalMain {
+    opacity: 1;
+    animation: none;
+}
+
+html.journal-aquarium-transition-pending:has(body.aquarium-page) body,
+body.aquarium-page.journal-aquarium-returning {
+    --journal-background: color-mix(in srgb, var(--aquarium-sand-back, #dcae20) 65%, #000);
+    background-color: var(--journal-background);
+    background-image:
+        linear-gradient(color-mix(in srgb, var(--journal-background) 85%, #000), color-mix(in srgb, var(--journal-background) 85%, #000)),
+        linear-gradient(var(--journal-background), var(--journal-background)),
+        url("../backgrounds/JournalBackground.png");
+    background-blend-mode: multiply, color, normal;
+    background-position: 0 0, 0 0, 0 0;
+    background-repeat: repeat, repeat, repeat;
+    background-size: 100vmax 100vmax, 100vmax 100vmax, 100vmax 100vmax;
+}
+
+html.journal-aquarium-transition-pending:has(body.aquarium-page) #journalButton,
+body.aquarium-page.journal-button-offset #journalButton {
+    transform: translate(-50%, calc(100% + 14.6296vh + var(--journal-header-title-top)));
+    transition: none;
+}
+
+body.aquarium-page.journal-button-offset #journalButton .journalText,
+body.aquarium-page.aquarium-journal-exiting #journalButton .journalText {
+    color: #edffff;
+    font-family: "Ipanema", "Neuropolx", sans-serif;
+    font-size: var(--journal-header-title-size);
+    font-weight: 700;
+    line-height: 1.1;
+    text-shadow: 1px 2px 1px rgba(75, 101, 167, .35);
+}
+
+body.aquarium-page.journal-button-offset #journalButton .journalText b,
+body.aquarium-page.aquarium-journal-exiting #journalButton .journalText b {
+    display: none;
+}
+
+body.aquarium-page > main {
+    transition: transform .85s cubic-bezier(.76, 0, .24, 1);
+}
+
+html.journal-aquarium-transition-pending:has(body.aquarium-page) body > main {
+    position: relative;
+    z-index: 2147483647;
+    transform: translateY(-110vh);
+}
+
+body.journal-menu-page.journal-aquarium-exiting #journalMain {
+    animation: none;
+    opacity: 1;
+    transition: none;
+}
+
+html.page-assets-loading.aquarium-transition-return::before,
+html.page-assets-ready.aquarium-transition-return::before {
+    background: linear-gradient(110deg, #ebb9e1, #dca5d7);
+}
+
+html.page-assets-ready::before {
+    opacity: 0;
+    pointer-events: none;
+}
+
+html.aquarium-selector-entry.page-assets-loading::before,
+html.aquarium-selector-entry.page-assets-ready::before {
+    opacity: 0;
+    pointer-events: none;
+    transition: none;
+}
+
+html.aquarium-selector-entry.page-assets-loading::after {
+    display: none;
+}
+
+html.page-assets-loading::after {
+    z-index: 2147483647;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: #fff;
+    content: "Loading...";
+    font: 24px "Neuropolx", sans-serif;
+    opacity: 0;
+    animation: page-loading-label 1s linear forwards;
+    pointer-events: none;
+}
+
+html.page-assets-loading:has(body.quiz-menu-page)::before,
+html.page-assets-loading:has(body.question-page)::before {
+    background: transparent;
+    opacity: 0;
+    pointer-events: none;
+}
+
+html.page-assets-loading:has(body.quiz-menu-page)::after,
+html.page-assets-loading:has(body.question-page)::after {
+    display: none;
+}
+
+@keyframes page-loading-label {
+    0%, 80% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+html.reduced-motion-transitioning::after,
+html.reduced-motion-entering::after {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+html.reduced-motion *,
+html.reduced-motion *::before,
+html.reduced-motion *::after {
+    transition: none !important;
+    animation: none !important;
+}
+
+html.reduced-motion body.quiz-menu-page .quiz-card:hover,
+html.reduced-motion body.quiz-menu-page .nav-link:hover,
+html.reduced-motion body.quiz-menu-page .nav-link:focus-visible,
+html.reduced-motion body.users-page .auth-submit:hover {
+    transform: none;
+}
+
+.fishGrabbable {
+    position: relative;
+}
+
+#fishContainer {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.fish-loading-indicator {
+    position: absolute;
+    z-index: 6;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    width: 72px;
+    height: 72px;
+    place-items: center;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.fish-loading-indicator[hidden] {
+    display: none;
+}
+
+.fish-loading-indicator img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.aquariumFish {
+    opacity: 0;
+    z-index: auto;
+    transition: opacity .6s ease;
+}
+
+.aquariumFish.is-loaded {
+    opacity: 1;
+}
+
+.aquariumFish.is-dragging {
+    opacity: 0;
+    transition: none;
+}
+
+.aquariumFish img,
+.aquariumFish canvas {
+    width: 125px;
+    height: auto;
+
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body.aquarium-page.aquarium-journal-exiting > main {
+    position: relative;
+    transform: translateY(-115vh);
+    transition: transform .85s cubic-bezier(.76, 0, .24, 1);
+}
+
+body.aquarium-page.aquarium-journal-exiting #aquarium,
+body.aquarium-page.journal-aquarium-returning #aquarium {
+    overflow: visible;
+}
+
+body.aquarium-page.aquarium-journal-exiting #journalButton {
+    transform: translate(-50%, calc(100% + 19.6296vh + var(--journal-header-title-top)));
+    transition: transform .85s cubic-bezier(.76, 0, .24, 1);
+}
+
+body.aquarium-page.journal-button-offset #journalButton {
+    transform: translate(-50%, calc(100% + 14.6296vh + var(--journal-header-title-top)));
+    transition: transform .85s cubic-bezier(.76, 0, .24, 1);
+}
+
+body.aquarium-page.journal-aquarium-returning #journalButton {
+    transition: transform .85s cubic-bezier(.76, 0, .24, 1);
+}
+
+body.aquarium-page.aquarium-journal-exiting #journalButton b,
+body.aquarium-page.journal-aquarium-returning #journalButton b {
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+
+body.aquarium-page.aquarium-journal-exiting,
+body.aquarium-page.journal-aquarium-returning {
+    --journal-background: color-mix(in srgb, var(--aquarium-sand-back, #dcae20) 65%, #000);
+    background-color: var(--journal-background);
+    background-image:
+        linear-gradient(color-mix(in srgb, var(--journal-background) 85%, #000), color-mix(in srgb, var(--journal-background) 85%, #000)),
+        linear-gradient(var(--journal-background), var(--journal-background)),
+        url("../backgrounds/JournalBackground.png");
+    background-blend-mode: multiply, color, normal;
+    background-position: 0 0, 0 0, 0 0;
+    background-repeat: repeat, repeat, repeat;
+    background-size: 100vmax 100vmax, 100vmax 100vmax, 100vmax 100vmax;
+    animation: none;
+    transition: background-color .85s ease;
+}
+
+html.journal-aquarium-transition-pending:has(body.aquarium-page) body.aquarium-page.journal-aquarium-returning,
+body.aquarium-page.journal-aquarium-returning {
+    animation: none;
+}
+
+@keyframes journal-background-scroll {
+    to {
+        background-position: -100vmax 0, -100vmax 0, -100vmax 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.aquarium-page.aquarium-journal-exiting {
+        animation: none;
+    }
+}
+
+.aquarium-journal-sand-continuation {
+    --continuation-offset: 10vh;
+    position: absolute;
+    top: calc(100vh + var(--continuation-offset));
+    left: 0;
+    width: 100%;
+    height: var(--journal-header-height);
+    container-type: size;
+    overflow-x: clip;
+    pointer-events: none;
+}
+
+body.aquarium-page.aquarium-journal-exiting .aquarium-journal-sand-continuation {
+    --continuation-offset: 15vh;
+    transition: top .85s cubic-bezier(.76, 0, .24, 1);
+}
+
+.aquarium-journal-sand-continuation::before {
+    position: absolute;
+    top: calc(-1 * var(--continuation-offset));
+    right: 0;
+    left: 0;
+    height: var(--continuation-offset);
+    z-index: 0;
+    background: var(--aquarium-sand-back, #dcae20);
+    content: "";
+}
+
+.aquarium-journal-header-preview {
+    position: absolute;
+    top: 100vh;
+    left: 0;
+    z-index: 7;
+    width: 100%;
+    height: 340px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--aquarium-sand-back, #dcae20) 55%, #000);
+    pointer-events: none;
+}
+
+.aquarium-journal-header-sand-back,
+.aquarium-journal-header-sand-middle,
+.aquarium-journal-header-sand-front {
+    position: absolute;
+    left: -10%;
+    width: 120%;
+    transform: rotate(180deg);
+}
+
+.aquarium-journal-header-sand-back {
+    top: -45%;
+    z-index: 3;
+    height: 120px;
+    background: var(--journal-sand-back);
+    clip-path: url("#sand-base-shape");
+}
+
+.aquarium-journal-header-sand-middle {
+    top: 2%;
+    z-index: 2;
+    height: 225px;
+    background: var(--journal-sand-middle);
+    clip-path: url("#sand-middle-shape");
+}
+
+.aquarium-journal-header-sand-front {
+    top: -1px;
+    z-index: 1;
+    height: 300px;
+    background: var(--journal-sand-front);
+    clip-path: url("#sand-front-shape");
+}
+
+.aquarium-journal-header-preview h1 {
+    position: absolute;
+    top: 58px;
+    left: 35%;
+    z-index: 4;
+    margin: 0;
+    color: var(--journal-heading);
+    font-size: clamp(3rem, 5.5vw, 5.5rem);
+}
+
+.aquarium-journal-back {
+    position: absolute;
+    top: 28px;
+    left: 5%;
+    z-index: 4;
+    display: flex;
+    width: 150px;
+    height: 190px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--journal-heading);
+    font-size: 1.6rem;
+}
+
+.aquarium-journal-back-arrow {
+    display: block;
+    width: 120px;
+    height: 120px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    background: var(--journal-aquarium-button);
+    box-shadow: 0 0 7px 5px #fff;
+}
+
+.aquarium-journal-back-arrow::before {
+    display: block;
+    width: 34px;
+    height: 34px;
+    margin: 49px auto 0;
+    border-top: 10px solid #fff;
+    border-left: 10px solid #fff;
+    content: "";
+    transform: rotate(45deg) translate(5px, 5px);
+}
+
+.aquarium-journal-sand-continuation span {
+    position: absolute;
+    left: -12%;
+    width: 124%;
+    transform: rotate(180deg);
+}
+
+.aquarium-journal-sand-front {
+    top: 0;
+    z-index: 1;
+    height: var(--journal-header-front-height);
+    background: var(--aquarium-sand-front, #ffeb70);
+    clip-path: url("#sand-base-shape");
+}
+
+.aquarium-journal-sand-middle {
+    top: 0;
+    z-index: 2;
+    height: var(--journal-header-middle-height);
+    background: var(--aquarium-sand-middle, #edc833);
+    clip-path: url("#sand-middle-shape");
+}
+
+.aquarium-journal-sand-back {
+    top: 0;
+    z-index: 3;
+    height: var(--journal-header-back-height);
+    background: var(--aquarium-sand-back, #dcae20);
+    clip-path: url("#sand-front-shape");
+}
+
+html.aquarium-journal-transition-pending #journalMain {
+    transform: translateY(-105vh);
+    transition: opacity .65s ease, transform .85s cubic-bezier(.76, 0, .24, 1);
+}
