@@ -32,8 +32,12 @@
             experienceForNextLevel = currentUser.XPForNextLevel;
             userName = currentUser.UserName ?? userName;
             profileAvatarType = currentUser.ProfileAvatarType ?? "";
-            profileAvatarSprite = currentUser.ProfileAvatarSprite ?? profileAvatarSprite;
-            profileAvatarName = currentUser.ProfileAvatarName ?? profileAvatarName;
+            if (!string.IsNullOrWhiteSpace(currentUser.ProfileAvatarSprite)) {
+                profileAvatarSprite = currentUser.ProfileAvatarSprite;
+            }
+            if (!string.IsNullOrWhiteSpace(currentUser.ProfileAvatarName)) {
+                profileAvatarName = currentUser.ProfileAvatarName;
+            }
             if (currentUser.ProfileAvatarColour is { } savedColor
                 && ProfileAvatarColours.IsValidHexColor(savedColor)) {
                 ProfileAvatarColour = savedColor;
@@ -109,8 +113,10 @@
                         var quiz = quizCard.Quiz;
                         <a class="quiz-card @cardColors[index % cardColors.Length] @(quizCard.IsCompleted ? "is-completed" : "")"
                            asp-area="" asp-controller="Quiz" asp-action="Question" asp-route-id="@quiz.QuizId"
+                           asp-route-colorIndex="@(index % cardColors.Length)"
                            tabindex="@(quizCard.IsCompleted ? "-1" : "0")"
-                           data-completed="@quizCard.IsCompleted.ToString().ToLowerInvariant()">
+                           data-completed="@quizCard.IsCompleted.ToString().ToLowerInvariant()"
+                           data-quiz-id="@quiz.QuizId">
                             <span class="card-watermark">@((index + 1).ToString("00"))</span>
                             @if (quizCard.IsCompleted) {
                                 <span class="quiz-lock-icon">
@@ -144,7 +150,7 @@
                 <p class="quiz-multi-empty" id="multiCategoryEmpty" hidden>No multi-category quizzes available yet.</p>
             </div>
             <div class="quiz-category-controls">
-                <button class="is-selected" type="button" data-quiz-category="single">Single Category</button>
+                <!-- <button class="is-selected" type="button" data-quiz-category="single">Single Category</button> -->
                 <!-- <button type="button" data-quiz-category="multi">Multi-Category</button> -->
             </div>
         </section>

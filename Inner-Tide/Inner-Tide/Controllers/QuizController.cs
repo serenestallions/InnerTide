@@ -10,6 +10,7 @@ namespace Inner_Tide.Controllers
 {
     public class QuizController : Controller
     {
+        private static readonly string[] QuizCardColors = { "orange", "green", "purple" };
         private readonly ApplicationDbContext _context;
         private readonly UserManager<User> _userManager;
 
@@ -184,7 +185,7 @@ namespace Inner_Tide.Controllers
             return NormalizeCategory(category);
         }
 
-        public async Task<IActionResult> Question(int id)
+        public async Task<IActionResult> Question(int id, int? colorIndex = null)
         {
             if (User.Identity?.IsAuthenticated != true)
             {
@@ -200,6 +201,11 @@ namespace Inner_Tide.Controllers
             if (id <= 0)
             {
                 return BadRequest("A valid quiz must be selected.");
+            }
+
+            if (colorIndex.HasValue && (uint)colorIndex.Value >= (uint)QuizCardColors.Length)
+            {
+                return BadRequest("A valid quiz card color must be selected.");
             }
 
             var quiz = await _context.Quizzes
@@ -240,6 +246,8 @@ namespace Inner_Tide.Controllers
                 return RedirectToAction(nameof(Index));
             }
             ViewData["QuizReward"] = quiz.CoinRewards;
+            ViewData["QuizCardColor"] = QuizCardColors[colorIndex ?? 0];
+            ViewData["QuizId"] = quiz.QuizId;
 
             var existingUserQuestions = await _context.QuizQuestions
                 .AsNoTracking()
@@ -321,6 +329,10 @@ namespace Inner_Tide.Controllers
             var quiz = await _context.Quizzes
                 .AsNoTracking()
                 .SingleOrDefaultAsync(candidate => candidate.QuizId == quizQuestion.QuizId);
+            if (!user.FirstTimeLogin && quiz?.QuizTitle != Quiz.SetupQuizTitle) {
+                return Forbid();
+            }
+
             if (quiz?.QuizTitle == Quiz.SetupQuizTitle) {
                 quizQuestion.AnswerValue = answerValue;
                 await _context.SaveChangesAsync();
