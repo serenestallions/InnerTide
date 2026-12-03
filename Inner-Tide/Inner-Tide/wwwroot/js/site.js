@@ -523,6 +523,9 @@ const graphicalPresentationKey = "innerTide.graphicalPresentation";
 const mobileLetterboxedKey = "innerTide.mobileLetterboxed";
 const musicVolumeStorageKey = "innerTide.musicVolume";
 const sfxVolumeStorageKey = "innerTide.sfxVolume";
+const taskMenuMusicHandoffKey = "innerTide.taskMenuMusicHandoff";
+const taskMenuMusicPositionKey = "innerTide.taskMenuMusicPosition";
+const taskMenuMusicHandoffPlayers = new WeakSet();
 
 const readStoredVolume = key => {
     const storedValue = localStorage.getItem(key);
@@ -644,6 +647,19 @@ function initializeVolumeSlider(slider, output, type, volume) {
 initializeVolumeSlider(musicVolumeSlider, musicVolumeValue, "music", musicVolume);
 initializeVolumeSlider(sfxVolumeSlider, sfxVolumeValue, "sfx", sfxVolume);
 
+function closeAccountEditDialog(dialog) {
+    if (!dialog.open || dialog.classList.contains("is-closing")) return;
+
+    playElementsTransitionSound("out");
+    dialog.classList.add("is-closing");
+    const finishClosing = event => {
+        if (event.target !== dialog || event.animationName !== "account-edit-dialog-out") return;
+        dialog.removeEventListener("animationend", finishClosing);
+        dialog.close();
+    };
+    dialog.addEventListener("animationend", finishClosing);
+}
+
 document.querySelectorAll("[data-account-edit-dialog]").forEach(button => {
     const dialogId = button.dataset.accountEditDialog;
     const dialog = dialogId ? document.getElementById(dialogId) : null;
@@ -652,6 +668,7 @@ document.querySelectorAll("[data-account-edit-dialog]").forEach(button => {
     }
 
     button.addEventListener("click", () => {
+        playElementsTransitionSound("in");
         dialog.querySelector("form")?.reset();
         dialog.querySelectorAll(".account-edit-message").forEach(status => { status.textContent = ""; });
         dialog.showModal();
@@ -659,11 +676,16 @@ document.querySelectorAll("[data-account-edit-dialog]").forEach(button => {
             || dialog.querySelector('input[name^="New"]'))?.focus();
     });
     dialog.querySelectorAll(".account-edit-close").forEach(closeButton => {
-        closeButton.addEventListener("click", () => dialog.close());
+        closeButton.addEventListener("click", () => closeAccountEditDialog(dialog));
     });
     dialog.addEventListener("click", event => {
-        if (event.target === dialog) dialog.close();
+        if (event.target === dialog) closeAccountEditDialog(dialog);
     });
+    dialog.addEventListener("cancel", event => {
+        event.preventDefault();
+        closeAccountEditDialog(dialog);
+    });
+    dialog.addEventListener("close", () => dialog.classList.remove("is-closing"));
 });
 
 const emailEditDialog = document.querySelector("#emailEditDialog");
@@ -793,7 +815,7 @@ if (emailEditDialog && emailChangeVerificationDialog) {
             verificationCodeInput.value = "";
             emailChangeForm.reset();
             emailChangeVerificationDialog.close();
-            emailEditDialog.close();
+            closeAccountEditDialog(emailEditDialog);
         } catch (error) {
             console.error("Could not verify the new email address.", error);
             setVerificationStatus("We couldn't verify the code. Check your connection and try again.");
@@ -1117,10 +1139,86 @@ Object.values(sideNavigationSounds).forEach(sound => registerAudioPlayer(sound, 
 Object.values(elementsBarSounds).forEach(sound => registerAudioPlayer(sound, "sfx"));
 Object.values(quizArrowSounds).forEach(sound => registerAudioPlayer(sound, "sfx"));
 registerAudioPlayer(document.querySelector("#aquarium-music"), "music");
-registerAudioPlayer(document.querySelector("#task-menu-music"), "music");
+const taskMenuHandoffAudio = registerAudioPlayer(document.querySelector("#task-menu-music"), "music");
 const journalMusicPlayer = registerAudioPlayer(document.querySelector("#journal-music"), "music");
 registerAudioPlayer(document.querySelector("#login-music"), "music");
 registerAudioPlayer(document.querySelector("#welcome-music"), "music");
+
+function trackTaskMenuMusicHandoffPosition(player) {
+    if (taskMenuMusicHandoffPlayers.has(player)) return;
+
+    const savePosition = () => {
+        if (sessionStorage.getItem(taskMenuMusicHandoffKey) === "true") {
+            sessionStorage.setItem(taskMenuMusicPositionKey, String(player.currentTime));
+        }
+    };
+    player.addEventListener("timeupdate", savePosition);
+    window.addEventListener("pagehide", savePosition);
+    taskMenuMusicHandoffPlayers.add(player);
+}
+
+window.saveTaskMenuMusicHandoff = player => {
+    if (!player) return;
+
+    sessionStorage.setItem(taskMenuMusicHandoffKey, "true");
+    sessionStorage.setItem(taskMenuMusicPositionKey, String(player.currentTime));
+    trackTaskMenuMusicHandoffPosition(player);
+};
+
+window.clearTaskMenuMusicHandoff = () => {
+    sessionStorage.removeItem(taskMenuMusicHandoffKey);
+    sessionStorage.removeItem(taskMenuMusicPositionKey);
+};
+
+window.resumeTaskMenuMusicHandoff = player => {
+    if (!player || sessionStorage.getItem(taskMenuMusicHandoffKey) !== "true") return false;
+
+    const storedPosition = sessionStorage.getItem(taskMenuMusicPositionKey);
+    const position = storedPosition === null ? Number.NaN : Number(storedPosition);
+    window.clearTaskMenuMusicHandoff();
+    if (!Number.isFinite(position) || position < 0) {
+        window.clearTaskMenuMusicHandoff();
+        console.error("Unable to resume task menu music: its saved playback position is invalid.");
+        return false;
+    }
+
+    trackTaskMenuMusicHandoffPosition(player);
+    const startPlayback = () => {
+        const duration = player.duration;
+        player.currentTime = Number.isFinite(duration) && duration > 0
+            ? position % duration
+            : position;
+        player.play().catch(error => {
+            if (error.name === "NotAllowedError") {
+                const retryPlayback = () => {
+                    document.removeEventListener("pointerdown", retryPlayback);
+                    document.removeEventListener("keydown", retryPlayback);
+                    player.play().catch(retryError => {
+                        console.error("Unable to resume task menu music after user interaction.", retryError);
+                    });
+                };
+                document.addEventListener("pointerdown", retryPlayback, { once: true });
+                document.addEventListener("keydown", retryPlayback, { once: true });
+                return;
+            }
+            console.error("Unable to resume task menu music.", error);
+        });
+    };
+
+    if (player.readyState >= HTMLMediaElement.HAVE_METADATA) {
+        startPlayback();
+    } else {
+        player.addEventListener("loadedmetadata", startPlayback, { once: true });
+        player.addEventListener("error", () => {
+            console.error("Unable to load task menu music for playback handoff.", player.error);
+        }, { once: true });
+    }
+    return true;
+};
+
+if (!taskMenuHandoffAudio) {
+    window.clearTaskMenuMusicHandoff();
+}
 
 async function getTaskData() {
     setTaskListLoading(true);
@@ -1801,6 +1899,7 @@ document.addEventListener("click", event => {
     if (document.body.classList.contains("journal-menu-page") && link.closest("#createJournalButton")) {
         event.preventDefault();
         if (document.body.classList.contains("journal-to-create-exiting")) return;
+        playSideNavigationSound("right");
 
         const journalHeading = document.querySelector("#journalH1");
         if (!(journalHeading instanceof HTMLElement)) {
@@ -1820,6 +1919,7 @@ document.addEventListener("click", event => {
     if (document.body.classList.contains("journal-create-page") && link.closest("#backArrowJournal")) {
         event.preventDefault();
         if (document.body.classList.contains("journal-create-exiting")) return;
+        playSideNavigationSound("left");
 
         const journalHeading = document.querySelector("#journalH1");
         if (!(journalHeading instanceof HTMLElement)) {
@@ -1840,6 +1940,7 @@ document.addEventListener("click", event => {
         event.preventDefault();
         destination.searchParams.set("from", "journal");
         if (document.body.classList.contains("journal-aquarium-exiting")) return;
+        playSideNavigationSound("left");
         const duration = 850;
         const journalBackgroundPosition = getComputedStyle(document.body).backgroundPosition;
         document.body.style.animation = "none";

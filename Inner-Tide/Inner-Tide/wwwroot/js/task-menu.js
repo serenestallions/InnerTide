@@ -14,7 +14,11 @@ const aquariumListMusicPlayer = registerAudioPlayer(
     document.querySelector("#aquarium-list-music"),
     "music"
 );
-if (taskMenuMusicPlayer) {
+const musicCreditsButton = document.querySelector("#musicCreditsButton");
+const musicCreditsDialog = document.querySelector("#musicCreditsDialog");
+const musicCreditsCloseButton = document.querySelector("#musicCreditsCloseButton");
+const musicCreditAudios = Array.from(musicCreditsDialog.querySelectorAll(".music-credit-audio"));
+if (taskMenuMusicPlayer && !window.resumeTaskMenuMusicHandoff(taskMenuMusicPlayer)) {
     let taskMenuMusicStartPending = false;
     const removeTaskMenuMusicStartListeners = () => {
         document.removeEventListener("pointerdown", startTaskMenuMusic);
@@ -640,6 +644,84 @@ if (gameShell) {
     creditsButton.addEventListener("click", () => setInfoPanel(activeInfoPanel === "credits" ? null : "credits"));
     optionsCloseButton.addEventListener("click", () => setInfoPanel(null));
     creditsCloseButton.addEventListener("click", () => setInfoPanel(null));
+    musicCreditAudios.forEach(audio => registerAudioPlayer(audio, "music"));
+    musicCreditsDialog.querySelectorAll(".music-credit-track").forEach(track => {
+        const audio = track.querySelector(".music-credit-audio");
+        const button = track.querySelector(".music-credit-play");
+        const playIcon = button.querySelector(".music-credit-play-icon");
+        const playLabel = button.querySelector(".music-credit-play-label");
+        const progress = track.querySelector(".music-credit-progress > span");
+        const status = track.querySelector(".music-credit-preview-status");
+        const title = track.querySelector(".music-credit-track-info strong").textContent;
+
+        const updateButton = () => {
+            const isPlaying = !audio.paused;
+            button.setAttribute("aria-pressed", String(isPlaying));
+            playIcon.textContent = isPlaying ? "Ⅱ" : "▶";
+            playLabel.textContent = isPlaying ? "Pause preview" : "30s preview";
+        };
+
+        audio.addEventListener("play", updateButton);
+        audio.addEventListener("pause", updateButton);
+        audio.addEventListener("ended", () => {
+            audio.currentTime = 0;
+            progress.style.width = "0%";
+        });
+        audio.addEventListener("timeupdate", () => {
+            progress.style.width = `${Math.min(audio.currentTime / 30, 1) * 100}%`;
+            if (audio.currentTime >= 30) {
+                audio.pause();
+                audio.currentTime = 0;
+                progress.style.width = "0%";
+            }
+        });
+        audio.addEventListener("error", () => {
+            status.textContent = "Preview unavailable.";
+            console.error(`Unable to load music preview "${title}".`, audio.error);
+        });
+        button.addEventListener("click", () => {
+            status.textContent = "";
+            if (!audio.paused) {
+                audio.pause();
+                return;
+            }
+
+            musicCreditAudios.forEach(otherAudio => {
+                if (otherAudio !== audio) otherAudio.pause();
+            });
+            audio.play().catch(error => {
+                status.textContent = "Preview unavailable.";
+                console.error(`Unable to play music preview "${title}".`, error);
+            });
+        });
+    });
+    let musicPlayersToResume = [];
+    musicCreditsButton.addEventListener("click", () => {
+        musicPlayersToResume = [taskMenuMusicPlayer, aquariumListMusicPlayer]
+            .filter(player => player && !player.paused);
+        musicPlayersToResume.forEach(player => player.pause());
+        musicCreditsDialog.showModal();
+    });
+    musicCreditsCloseButton.addEventListener("click", () => musicCreditsDialog.close());
+    musicCreditsDialog.addEventListener("keydown", event => {
+        if (event.key === "Escape") event.stopPropagation();
+    });
+    musicCreditsDialog.addEventListener("click", event => {
+        if (event.target === musicCreditsDialog) musicCreditsDialog.close();
+    });
+    musicCreditsDialog.addEventListener("close", () => {
+        musicCreditAudios.forEach(audio => {
+            audio.pause();
+            if (audio.readyState > 0) audio.currentTime = 0;
+            audio.closest(".music-credit-track").querySelector(".music-credit-progress > span").style.width = "0%";
+        });
+        musicPlayersToResume.forEach(player => {
+            player.play().catch(error => {
+                console.error("Unable to resume task menu music after closing music credits.", error);
+            });
+        });
+        musicPlayersToResume = [];
+    });
     optionsPanel.querySelectorAll("details").forEach(details => {
         details.addEventListener("toggle", () => playAquariumMenuSound(details.open));
     });
@@ -1230,11 +1312,19 @@ if (gameShell) {
                     aquariumEntries[createdAquariumCount - 1]?.completionPercentage ?? 0
                 );
                 const progressToUnlock = Math.max(0, 100 - previousAquariumCompletion);
-                completion.textContent = entry
-                    ? `${entry.completionPercentage}% complete`
-                    : canCreateNextAquarium
-                    ? "Ready to create"
-                    : `${progressToUnlock}% to go on Aquarium ${createdAquariumCount}`;
+                if (entry) {
+                    const percentage = document.createElement("span");
+                    percentage.className = "aquarium-preview-completion-percent";
+                    percentage.textContent = `${entry.completionPercentage}%`;
+                    completion.append(percentage, " complete");
+                } else if (canCreateNextAquarium) {
+                    completion.textContent = "Ready to create";
+                } else {
+                    const percentage = document.createElement("span");
+                    percentage.className = "aquarium-preview-completion-percent";
+                    percentage.textContent = `${progressToUnlock}%`;
+                    completion.append(percentage, ` to go on Aquarium ${createdAquariumCount}`);
+                }
                 tank.append(backgroundLayer, lifeLayer, waterline, previewState);
                 details.append(aquariumLabel, completion);
                 preview.append(tank, shelf, details);
@@ -1351,6 +1441,41 @@ if (gameShell) {
                 selectedNumberButton.scrollIntoView({ behavior: "auto", block: "nearest" });
             }
         }
+
+        let lastAquariumListScrollSoundAt = 0;
+        function playAquariumListScrollSound(direction) {
+            if (aquariumSelector.hidden) return;
+
+            const maxScrollTop = aquariumSelectorStage.scrollHeight - aquariumSelectorStage.clientHeight;
+            const canScroll = direction < 0
+                ? aquariumSelectorStage.scrollTop > 0
+                : aquariumSelectorStage.scrollTop < maxScrollTop;
+            const now = performance.now();
+            if (!canScroll || now - lastAquariumListScrollSoundAt < 180) return;
+
+            lastAquariumListScrollSoundAt = now;
+            playSideNavigationSound(direction < 0 ? "left" : "right");
+        }
+
+        aquariumSelectorStage.addEventListener("wheel", event => {
+            if (event.deltaY !== 0) playAquariumListScrollSound(Math.sign(event.deltaY));
+        }, { passive: true });
+
+        let aquariumStageTouchY = null;
+        aquariumSelectorStage.addEventListener("touchstart", event => {
+            aquariumStageTouchY = event.touches[0]?.clientY ?? null;
+        }, { passive: true });
+        aquariumSelectorStage.addEventListener("touchmove", event => {
+            const touchY = event.touches[0]?.clientY;
+            if (touchY === undefined || aquariumStageTouchY === null) return;
+
+            const scrollDirection = aquariumStageTouchY - touchY;
+            if (Math.abs(scrollDirection) < 8) return;
+            aquariumStageTouchY = touchY;
+            playAquariumListScrollSound(Math.sign(scrollDirection));
+        }, { passive: true });
+        aquariumSelectorStage.addEventListener("touchend", () => { aquariumStageTouchY = null; }, { passive: true });
+        aquariumSelectorStage.addEventListener("touchcancel", () => { aquariumStageTouchY = null; }, { passive: true });
 
         aquariumSelectorStage.addEventListener("scroll", () => {
             if (aquariumScrollSyncFrame) return;
@@ -1650,15 +1775,22 @@ const signOutDialog = document.querySelector("#signOutDialog");
 const cancelSignOutButton = document.querySelector("#cancelSignOutButton");
 
 if (signOutButton && signOutDialog && cancelSignOutButton) {
-    signOutButton.addEventListener("click", () => signOutDialog.showModal());
+    signOutButton.addEventListener("click", () => {
+        playElementsTransitionSound("in");
+        signOutDialog.showModal();
+    });
     cancelSignOutButton.addEventListener("click", () => signOutDialog.close());
     signOutDialog.addEventListener("click", event => {
         if (event.target === signOutDialog) signOutDialog.close();
     });
-    signOutDialog.addEventListener("close", () => signOutButton.focus({ preventScroll: true }));
+    signOutDialog.addEventListener("close", () => {
+        playElementsTransitionSound("out");
+        signOutButton.focus({ preventScroll: true });
+    });
 }
 
 window.startTaskMenuExitTransition = function (destination) {
+    window.saveTaskMenuMusicHandoff(taskMenuMusicPlayer);
     document.documentElement.classList.add("task-quiz-transition-exiting");
     document.body.classList.add("task-quiz-transition-exiting");
     window.setTimeout(() => window.location.assign(destination.href), 1500);

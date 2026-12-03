@@ -1175,6 +1175,7 @@ if (document.body.classList.contains("aquarium-page")) {
     }
 
     function exitFeedingMode() {
+        playAquariumMenuSound(false);
         document.body.classList.remove("aquarium-feeding-mode");
         heldFeedingPelletType = null;
         dropFeedingPellet = null;
@@ -1295,6 +1296,7 @@ if (document.body.classList.contains("aquarium-page")) {
                 throw new Error("Cannot animate aquarium hide mode because its icon is missing.");
             }
 
+            playSideNavigationSound("right");
             hideTransitionInProgress = true;
             hideButton.disabled = true;
             hideButton.classList.add("is-hiding");
@@ -1351,6 +1353,7 @@ if (document.body.classList.contains("aquarium-page")) {
                 throw new Error("Cannot animate aquarium show mode because its icon is missing.");
             }
 
+            playSideNavigationSound("left");
             showTransitionInProgress = true;
             hideExitButton.classList.add("is-showing");
             if (restoreAndroidFullscreenAfterHide) {
@@ -1392,6 +1395,7 @@ if (document.body.classList.contains("aquarium-page")) {
             if (document.body.classList.contains("editor-mode") || !feedingControls) return;
             if (document.body.classList.contains("aquarium-feeding-mode")) return;
             closeActiveAquariumMenu?.();
+            playAquariumMenuSound(true);
             document.body.classList.add("aquarium-feeding-mode");
             hideExitButton.hidden = false;
             const icon = hideExitButton.querySelector(".aquarium-icon-frame img");
@@ -1832,6 +1836,8 @@ if (editorBtn && editorToolbar && editorCloseButton && editorLayerMenu && editor
 if (document.body.classList.contains("aquarium-page")) {
     const aquariumMusic = document.querySelector("#aquarium-music");
     aquariumMusicPlayer = registerAudioPlayer(aquariumMusic, "music");
+    const aquariumMusicIsOff = aquariumMusic.volume === 0;
+    if (aquariumMusicIsOff) aquariumMusic.volume = 0.2;
     const recordScratchSound = registerAudioPlayer(new Audio(`${soundPathPrefix}recordScratch.wav`), "sfx");
     const aquariumCompletionDialog = document.querySelector("#aquariumCompletionDialog");
     const aquariumCompletionContinue = document.querySelector("#aquariumCompletionContinue");
@@ -1839,10 +1845,12 @@ if (document.body.classList.contains("aquarium-page")) {
     const aquariumCompletionMusic = registerAudioPlayer(new Audio(`${musicPathPrefix}Completed.mp3`), "music");
     const aquariumNumber = Number(document.body.dataset.aquariumNumber) || 1;
     const trackNumber = ((aquariumNumber - 1) % 5) + 1;
-    const aquariumTracks = [
-        getAquariumMusicTrack(`aquarium-${trackNumber}`),
-        getAquariumMusicTrack("aquatic")
-    ];
+    const aquariumTracks = aquariumMusicIsOff
+        ? [getAquariumMusicTrack("aquatic")]
+        : [
+            getAquariumMusicTrack(`aquarium-${trackNumber}`),
+            getAquariumMusicTrack("aquatic")
+        ];
     let currentAquariumTrackIndex = 0;
     let manuallySelectedTrack = false;
     let recordScratchSequence = 0;
@@ -1852,7 +1860,7 @@ if (document.body.classList.contains("aquarium-page")) {
     let aquariumCompletionOpenTransition = Promise.resolve();
     let aquariumTrackBeforeCompletion = null;
     let aquariumCompletionNavigating = false;
-    aquariumMusic.loop = false;
+    aquariumMusic.loop = aquariumMusicIsOff;
     aquariumCompletionMusic.preload = "auto";
 
     if (!aquariumCompletionDialog || !aquariumCompletionContinue || !aquariumCompletionNewAquarium) {
@@ -1893,12 +1901,13 @@ if (document.body.classList.contains("aquarium-page")) {
     }
 
     function playAquariumTrack(track) {
-        if (!track) {
+        const trackToPlay = aquariumMusicIsOff ? getAquariumMusicTrack("aquatic") : track;
+        if (!trackToPlay) {
             throw new Error("Cannot play the selected aquarium music track because it is unavailable.");
         }
 
-        currentAquariumMusicTrackId = track.id;
-        aquariumMusic.src = `${musicPathPrefix}${track.file}`;
+        currentAquariumMusicTrackId = trackToPlay.id;
+        aquariumMusic.src = `${musicPathPrefix}${trackToPlay.file}`;
         aquariumMusic.load();
         aquariumMusic.play().catch(error => {
             if (error.name === "NotAllowedError") {
@@ -1906,7 +1915,7 @@ if (document.body.classList.contains("aquarium-page")) {
                 document.addEventListener("keydown", resumeAquariumMusic, { once: true });
                 return;
             }
-            console.error(`Unable to play Aquarium music track "${track.file}".`, error);
+            console.error(`Unable to play Aquarium music track "${trackToPlay.file}".`, error);
         });
         updateAquariumMusicTrackList();
     }
